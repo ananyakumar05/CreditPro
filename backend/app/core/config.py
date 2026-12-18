@@ -11,7 +11,8 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
-    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/creditpro_dev"
+    DATABASE_URL: str = ""
+    TEST_DATABASE_URL: str = ""
     CORS_ORIGINS: List[str] = ["http://localhost:5173"]
     PRIVATE_UPLOAD_DIR: Path = Path("./private_uploads")
 

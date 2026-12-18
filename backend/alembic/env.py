@@ -3,6 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+import app.db.models  # noqa: F401
 from app.core.config import settings
 from app.db.base import Base
 
@@ -11,7 +12,12 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+configured_url = config.get_main_option("sqlalchemy.url")
+if not configured_url:
+    if not settings.DATABASE_URL:
+        raise RuntimeError("DATABASE_URL must be configured for Alembic migrations.")
+    config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+
 target_metadata = Base.metadata
 
 

@@ -1,7 +1,11 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
+import app.db.models  # noqa: F401
 from app.core.config import settings
+from app.db.session import check_database_connection, get_db
 
 
 def create_app() -> FastAPI:
@@ -23,6 +27,22 @@ def create_app() -> FastAPI:
     @application.get("/health", tags=["system"])
     def health_check() -> dict[str, str]:
         return {"status": "ok", "environment": settings.APP_ENV}
+
+    @application.get("/health/db", tags=["system"])
+    def database_health_check(db: Session = Depends(get_db)) -> dict[str, str]:
+        try:
+            if not check_database_connection(db):
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Database connectivity check failed.",
+                )
+        except SQLAlchemyError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database unavailable.",
+            ) from exc
+
+        return {"status": "ok", "database": "connected"}
 
     return application
 

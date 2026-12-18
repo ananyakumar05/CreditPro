@@ -1,12 +1,13 @@
 # API Overview (Planned)
 
-> **Status:** Skeleton only. Currently only `GET /health` is implemented.
+> **Status:** Phase 1 skeleton. Currently `GET /health` and `GET /health/db` are implemented.
 
 ## 1. Implemented Endpoints
 
 | Method | Path | Access | Description |
 | --- | --- | --- | --- |
 | `GET` | `/health` | Public | Basic service health and environment check |
+| `GET` | `/health/db` | Public | PostgreSQL connectivity check (`SELECT 1`) |
 
 ## 2. Planned MVP API Domains
 
