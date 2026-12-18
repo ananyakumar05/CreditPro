@@ -1,0 +1,1 @@
+"""Borrower profile module (skeleton)."""
