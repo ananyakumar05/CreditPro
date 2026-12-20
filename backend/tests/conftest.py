@@ -92,7 +92,7 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
         assert_connected_to_test_db(session)
         session.execute(
             text(
-                "TRUNCATE TABLE audit_logs, evidence_records, borrower_profiles, consent_records, users, roles "
+                "TRUNCATE TABLE audit_logs, evidence_documents, evidence_records, borrower_profiles, consent_records, users, roles "
                 "RESTART IDENTITY CASCADE"
             )
         )
@@ -103,7 +103,7 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
         assert_connected_to_test_db(session)
         session.execute(
             text(
-                "TRUNCATE TABLE audit_logs, evidence_records, borrower_profiles, consent_records, users, roles "
+                "TRUNCATE TABLE audit_logs, evidence_documents, evidence_records, borrower_profiles, consent_records, users, roles "
                 "RESTART IDENTITY CASCADE"
             )
         )

@@ -1,6 +1,6 @@
 # Database Schema & Migration Plan
 
-> **Status:** Core tables (`roles`, `users`, `consent_records`, `borrower_profiles`) the append-only `audit_logs` table and `evidence_records` are implemented via Alembic revisions `46e20a78a24a`, `6c2b04635f48`, `6c8c77d1a52e` and `3770ff763e4a`. Document, review and assessment tables are planned (see `docs/dev-notes/01-implementation-plan.md`).
+> **Status:** Core tables (`roles`, `users`, `consent_records`, `borrower_profiles`) the append-only `audit_logs` table and `evidence_records` are implemented via Alembic revisions `46e20a78a24a`, `6c2b04635f48`, `6c8c77d1a52e`, `3770ff763e4a` and `ed9e26cccc29` (documents). Review and assessment tables are planned (see `docs/dev-notes/01-implementation-plan.md`).
 
 ## 1. Migration & Seeding Workflow
 
@@ -78,8 +78,18 @@
 - `submitted_at`, `status_changed_at`, `created_at`, `updated_at` (`TIMESTAMPTZ`)
 - Indexes: `(borrower_profile_id, status)`, `(status, submitted_at)` for the review queue, `(borrower_profile_id, category, period_end)`
 
+### `evidence_documents` (`app/modules/evidence/models.py`, revision `ed9e26cccc29`)
+- `id` (`UUID`, PK); `evidence_id` (FK → `evidence_records.id` `ON DELETE RESTRICT`, indexed); `uploaded_by_user_id` (FK → `users.id` `ON DELETE CASCADE`)
+- `original_filename` (`VARCHAR(255)`) — sanitised display name only, never used as a path
+- `content_type` (`VARCHAR(50)`, `CHECK IN ('application/pdf','image/png','image/jpeg')`) — from the detected file signature, not the client header
+- `size_bytes` (`INTEGER`, `CHECK (size_bytes > 0 AND size_bytes <= 5242880)`)
+- `sha256` (`CHAR(64)` as `VARCHAR(64)`) — plaintext hash; used for duplicate detection and an integrity check on every download
+- `storage_key` (`VARCHAR(80)`, `UNIQUE`) — random hex; file at `PRIVATE_UPLOAD_DIR/<storage_key>.enc`
+- `encryption_scheme` (`VARCHAR(20)`) — `FERNET_V1`; `uploaded_at` (`TIMESTAMPTZ`)
+- At most 3 documents per entry (enforced in the service with a row lock on the evidence entry).
+- `ON DELETE RESTRICT` on `evidence_id` means evidence rows with documents cannot be silently deleted; a future account-deletion feature must remove files explicitly.
+
 ## 3. Planned Future Tables (Not Yet Implemented)
 
-2. **`evidence_documents`** — Metadata and private storage paths inside `backend/private_uploads/`.
 3. **`verification_reviews`** — Administrator review decisions and notes.
 4. **`assessments`** — Rule-based snapshots separating profile confidence from financial assessment.

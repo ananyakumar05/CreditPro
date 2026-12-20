@@ -76,7 +76,7 @@ M0 Fixes + Phase 2 verify/commit
 | M0 | Fixes, Phase 2 browser check, commit | 20–21 Dec | A |
 | M1 | Audit log | 22 Dec | A |
 | M2 | Evidence records + borrower evidence UI | 22–25 Dec | A |
-| M3 | Document upload/download + encryption | 24–27 Dec | B |
+| M3 | Document upload/download + encryption | 24–27 Dec | A (reassigned 20 Dec; built in A's session) |
 | M4 | Verification workflow + admin screens | 27–30 Dec | B |
 | M5 | Assessment engine, progress, snapshots + UI | 28 Dec–2 Jan | A (engine), B (progress/profile edit) |
 | M6 | Demo seed, full end-to-end run, screenshots | 3–4 Jan | B, both verify |
@@ -419,6 +419,10 @@ The shared layer gets:
 - Demo data is never described as real or as training data.
 
 ## 12. Suggested division of work
+
+> **Ownership change (20 Dec 2026):** M3 was reassigned from Developer B to Developer A and built under A's name.
+> Developer B's remaining share (M4 or replacement modules) is still to be agreed and recorded here; the
+> contribution records must reflect who actually built and can explain each module.
 
 Each developer owns complete vertical slices (backend + UI + tests), so each can explain and defend their own work individually at review.
 

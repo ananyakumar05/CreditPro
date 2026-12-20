@@ -7,6 +7,7 @@ import type {
   ConsentRecordResponse,
   ConsentType,
   CategorySpec,
+  DocumentResponse,
   EvidenceCreatePayload,
   EvidencePayload,
   EvidenceResponse,
@@ -127,4 +128,22 @@ export const evidenceApi = {
     apiRequest<EvidenceResponse>(`/api/v1/evidence/${id}/withdraw`, {
       method: "POST",
     }),
+
+  uploadDocument: (evidenceId: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return apiRequest<DocumentResponse>(`/api/v1/evidence/${evidenceId}/documents`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  deleteDocument: (evidenceId: string, documentId: string) =>
+    apiRequest<void>(`/api/v1/evidence/${evidenceId}/documents/${documentId}`, {
+      method: "DELETE",
+    }),
+
+  /** Same-origin download URL; the browser sends the HttpOnly session cookie. */
+  documentDownloadUrl: (evidenceId: string, documentId: string) =>
+    `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1/evidence/${evidenceId}/documents/${documentId}/download`,
 };

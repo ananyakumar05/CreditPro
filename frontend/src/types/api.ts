@@ -206,6 +206,16 @@ export interface InvoicePaymentSummary {
   note: string;
 }
 
+export interface DocumentResponse {
+  id: string;
+  evidence_id: string;
+  original_filename: string;
+  content_type: "application/pdf" | "image/png" | "image/jpeg";
+  size_bytes: number;
+  uploaded_at: string;
+  possible_duplicate: boolean;
+}
+
 export interface EvidenceResponse {
   id: string;
   borrower_profile_id: string;
@@ -231,6 +241,7 @@ export interface EvidenceResponse {
   can_withdraw: boolean;
   linked_invoice?: LinkedEvidenceSummary | null;
   invoice_payments?: InvoicePaymentSummary | null;
+  documents?: DocumentResponse[] | null;
 }
 
 export interface EvidencePayload {

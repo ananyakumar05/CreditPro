@@ -33,18 +33,22 @@
 - `GET /api/v1/evidence/{id}` — Detail, incl. linked invoice (payments) or linked-payment coverage (invoices)
 - `PUT /api/v1/evidence/{id}` — Edit a `PENDING` entry; category is fixed (active core consent + CSRF); audited with changed field names
 - `POST /api/v1/evidence/{id}/withdraw` — Withdraw a `PENDING` entry (CSRF; allowed without consent because it reduces processing)
+- `POST /api/v1/evidence/{id}/documents` — Multipart upload (`file`): PDF/PNG/JPG by real signature, ≤ 5 MB, ≤ 3 per entry, `PENDING` entries only (active core consent + CSRF); stored encrypted; flags `possible_duplicate` if the same file is on another of the borrower's entries; audited `DOCUMENT_UPLOADED`
+- `DELETE /api/v1/evidence/{id}/documents/{doc_id}` — Remove from a `PENDING` entry (CSRF; consent not required); file deleted from storage; audited
+- `GET /api/v1/evidence/{id}/documents/{doc_id}/download` — Decrypt and return own document (`attachment`, `nosniff`, `no-store`); audited `DOCUMENT_DOWNLOADED`
+- Upload errors: 413 too large, 422 wrong type/signature/empty, 409 limit/duplicate/not pending, 503 storage key not configured.
 - Another borrower's entry returns **404**; non-pending edits/withdrawals return **409**; validation errors return **422** with field-level messages; no profile yet returns **409**.
 
 ### Administrator (`/api/v1/admin`)
 - `GET /api/v1/admin/overview` — Aggregate account/profile counts (`ADMIN` role)
 - `GET /api/v1/admin/users` — Lists accounts without exposing password hashes (`ADMIN` role)
 - `POST /api/v1/admin/admins` — Provisions another `ADMIN` account (`ADMIN` role + CSRF); audited as `ADMIN_CREATED`
+- `GET /api/v1/admin/evidence/{id}/documents/{doc_id}/download` — Decrypt a borrower's document for review (`ADMIN`; audited; **403 "Review paused"** while the borrower's core consent is withdrawn)
 - `GET /api/v1/admin/audit-logs?subject_user_id=&action=&limit=&offset=` — Read-only, newest-first audit trail with actor/subject emails (`ADMIN` role; `limit` 1–200, default 50)
 
 User summaries (`/auth/me`, `/admin/users`) include `is_synthetic`.
 
 ## 2. Planned Future API Domains
 
-- `/api/v1/evidence/{id}/documents*` — Private encrypted document upload/download (M3)
 - `/api/v1/verification/*` — Administrator verification queue and review actions
 - `/api/v1/assessment/*` — Rule-based profile assessment generation and explanations

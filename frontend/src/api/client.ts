@@ -62,7 +62,9 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const method = (options.method || "GET").toUpperCase();
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type") && options.body !== undefined) {
+  // FormData bodies (file uploads) must let the browser set the multipart boundary.
+  const isFormData = options.body instanceof FormData;
+  if (!headers.has("Content-Type") && options.body !== undefined && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
 

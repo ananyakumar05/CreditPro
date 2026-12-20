@@ -60,4 +60,4 @@ export const STATUS_EXPLANATIONS: Record<EvidenceStatus, string> = {
 };
 
 export const BASIS_EXPLANATION =
-  "Self-declared entries have no supporting document. They can still be verified, but count for less towards profile confidence than document-supported entries. Document upload arrives in the next module.";
+  "Self-declared entries have no supporting document. They can still be verified, but count for less towards profile confidence than document-supported entries.";

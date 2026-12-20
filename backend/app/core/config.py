@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     TEST_DATABASE_URL: str = ""
     CORS_ORIGINS: List[str] = ["http://localhost:5173"]
     PRIVATE_UPLOAD_DIR: Path = Path("./private_uploads")
+    # Comma-separated Fernet keys. The first key encrypts new files; every key is
+    # tried for decryption, which allows rotating to a new key. Never commit these.
+    DOCUMENT_ENCRYPTION_KEYS: str = ""
+    MAX_DOCUMENT_BYTES: int = 5 * 1024 * 1024
+    MAX_DOCUMENTS_PER_EVIDENCE: int = 3
 
     JWT_SECRET_KEY: str = ""
     JWT_ALGORITHM: str = "HS256"

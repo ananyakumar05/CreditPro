@@ -8,8 +8,8 @@ import {
   ConsentRestrictionBanner,
   useHasCoreConsent,
 } from "@/components/evidence/ConsentRestrictionBanner";
+import { EvidenceDocuments } from "@/components/evidence/EvidenceDocuments";
 import {
-  BASIS_EXPLANATION,
   EvidenceBasisBadge,
   EvidenceStatusBadge,
   FLOW_ROLE_LABELS,
@@ -107,7 +107,10 @@ export function EvidenceDetailPage() {
         {justSaved && record?.status === "PENDING" && (
           <Alert variant="info">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-            <span>Saved. This entry is now pending administrator review.</span>
+            <span>
+              Saved. This entry is now pending administrator review. You can attach supporting
+              documents below.
+            </span>
           </Alert>
         )}
 
@@ -199,12 +202,7 @@ export function EvidenceDetailPage() {
               </Card>
             )}
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Supporting documents</CardTitle>
-                <CardDescription>{BASIS_EXPLANATION}</CardDescription>
-              </CardHeader>
-            </Card>
+            <EvidenceDocuments record={record} canUpload={hasConsent} onChanged={load} />
 
             {(record.can_edit || record.can_withdraw) && (
               <div className="flex flex-wrap gap-3">

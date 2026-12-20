@@ -189,3 +189,69 @@ non-owner application role.
   - With core consent withdrawn, the banner is shown and "Add evidence" is disabled. Consent was then restored.
 - Fixed during the browser check: long flow-role badges squashed the category card titles (short labels now),
   and badges wrapped in narrow table cells (`whitespace-nowrap`).
+
+**M2 commit:** `4286cc3` (fast-forwarded into `main`; `main` pushed to GitHub on 20 Dec).
+
+## 2026-12-20: M3 (encrypted document upload and download)
+
+**Ownership:** M3 was reassigned from Developer B (Pronoy) to Developer A on 20 Dec at the team's request and
+built in Developer A's session under Developer A's name. Developer B's remaining modules are to be agreed and
+recorded in plan section 12.
+
+**Changes (branch `feat/m3-documents`, migration `ed9e26cccc29`, new dependency `cryptography`):**
+- `app/storage/encrypted_store.py`:
+  - Fernet/`MultiFernet` encryption (first key encrypts, all keys decrypt).
+  - Atomic temp-file-and-rename writes, 0600 file permissions, random names.
+  - Storage keys are validated so they can't be used to reach other paths.
+  - `python -m app.storage.generate_key` prints a new key.
+- `app/modules/evidence/files.py`: signature detection (`%PDF-`, PNG and JPEG magic bytes), the extension must
+  match the detected type, filenames are sanitised (path parts stripped), and empty or oversized files are
+  rejected.
+- `evidence_documents` table and the upload, delete and download service:
+  - Upload works only on pending entries and needs consent.
+  - Limit of 3 per entry, enforced under a row lock.
+  - Refused if the same file is already on this entry; flagged as a possible duplicate if it is on another of
+    the borrower's entries.
+  - If the database write fails, the encrypted file is removed.
+  - Downloads are checked against the stored SHA-256 and sent as attachments with `nosniff`, `no-store` and a
+    sandbox CSP.
+  - Every upload, delete and download is audited, without file names.
+- Admin download route `/api/v1/admin/evidence/{id}/documents/{doc}/download`. It returns "Review paused" (403)
+  while the borrower's core consent is withdrawn. The review queue and decisions are still M4.
+- Evidence responses now carry the real `document_count` and `evidence_basis` (document-supported or
+  self-declared), plus `documents[]` on the detail endpoint. The list counts documents in one batch query.
+- Frontend: a supporting-documents card on the evidence detail page (attach, download, remove while pending,
+  client-side type and size checks, duplicate notice, consent-aware).
+- A local key was generated into the git-ignored `backend/.env` (it was not printed or committed).
+  `.env.example` documents the setting.
+
+**Verification:**
+- pytest: 52 passed. The 11 new tests cover:
+  - PDF, PNG and JPG accepted; the entry becomes document-supported
+  - the stored file is a Fernet token with no plaintext, and decrypts to the original
+  - path parts are stripped from file names
+  - rejected: an `.exe`, a fake PDF, a PNG named `.pdf`, an empty file, no extension, an oversized file (413)
+  - the 3-file limit; duplicates on the same entry and on other entries
+  - CSRF, consent, locked-entry and other-borrower rules
+  - downloads by owner and admin are audited, with no file names in the audit
+  - admin download is paused without consent
+  - 503 without a key or with an invalid key; 500 with the wrong key
+  - key rotation still reads old files
+  - delete only while pending, and the file is removed
+  - no orphaned file when the database write fails
+- Migration round trip on `creditpro_test` OK; `creditpro_dev` upgraded. tsc and build pass.
+- Browser (synthetic startup account, synthetic sample files):
+  - A text file named `.pdf` was rejected with a message.
+  - A synthetic PDF and PNG uploaded (2/3); the badge became document-supported.
+  - Download returned the original 616 bytes with attachment, nosniff and no-store headers.
+  - On disk: two `.enc` files starting `gAAAAA`, no plaintext, permissions 600, not tracked by git.
+  - The farmer account got 404 (borrower route) and 403 (admin route).
+  - The admin downloaded successfully; the audit shows uploads and downloads by role, with no file names.
+  - Removing the PNG through the UI (with confirmation) deleted its file from disk.
+
+**Limitations:**
+- No virus scanning.
+- No automatic re-encryption on key rotation.
+- Keys live in the local `.env` (no KMS).
+- The upload size is enforced after the multipart body is parsed (a declared Content-Length is also checked).
+  Very large uploads are still received before being rejected.

@@ -85,6 +85,16 @@ class InvoicePaymentSummary(BaseModel):
     note: str
 
 
+class DocumentResponse(BaseModel):
+    id: uuid.UUID
+    evidence_id: uuid.UUID
+    original_filename: str
+    content_type: str
+    size_bytes: int
+    uploaded_at: datetime
+    possible_duplicate: bool = False
+
+
 class EvidenceResponse(BaseModel):
     id: uuid.UUID
     borrower_profile_id: uuid.UUID
@@ -110,3 +120,4 @@ class EvidenceResponse(BaseModel):
     can_withdraw: bool
     linked_invoice: LinkedEvidenceSummary | None = None
     invoice_payments: InvoicePaymentSummary | None = None
+    documents: list[DocumentResponse] | None = None

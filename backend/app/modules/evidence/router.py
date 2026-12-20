@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -13,7 +13,8 @@ from app.modules.borrowers.dependencies import (
     get_current_borrower_profile,
 )
 from app.modules.borrowers.models import BorrowerProfile
-from app.modules.evidence import service
+from app.core.config import settings
+from app.modules.evidence import documents, service
 from app.modules.evidence.categories import (
     FLOW_ROLE_EXPLANATIONS,
     build_field_specs,
@@ -22,6 +23,7 @@ from app.modules.evidence.categories import (
 from app.modules.evidence.models import EvidenceStatus
 from app.modules.evidence.schemas import (
     CategorySpec,
+    DocumentResponse,
     EvidenceCreateRequest,
     EvidenceResponse,
     EvidenceUpdateRequest,
@@ -69,7 +71,8 @@ def list_my_evidence(
         status_filter=status_filter.value if status_filter else None,
         category=category,
     )
-    return [service.to_response(db, r) for r in records]
+    counts = service.document_counts(db, [r.id for r in records])
+    return [service.to_response(db, r, document_count=counts.get(r.id, 0)) for r in records]
 
 
 @router.post("", response_model=EvidenceResponse, status_code=status.HTTP_201_CREATED)
@@ -122,3 +125,79 @@ def withdraw_evidence(
     record = service.get_owned_evidence(db, profile, evidence_id)
     record = service.withdraw_evidence(db, current_user, record)
     return service.to_response(db, record, include_links=True)
+
+
+# Multipart overhead allowance on top of the file size limit.
+_MULTIPART_OVERHEAD_BYTES = 64 * 1024
+
+
+def _reject_oversized_request(request: Request) -> None:
+    """Refuse uploads whose declared size is clearly over the limit."""
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > settings.MAX_DOCUMENT_BYTES + _MULTIPART_OVERHEAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"The file is larger than {settings.MAX_DOCUMENT_BYTES // (1024 * 1024)} MB.",
+        )
+
+
+@router.post(
+    "/{evidence_id}/documents",
+    response_model=DocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def upload_evidence_document(
+    evidence_id: uuid.UUID,
+    file: UploadFile = File(...),
+    _size: None = Depends(_reject_oversized_request),
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(require_role(RoleName.BORROWER)),
+    profile: BorrowerProfile = Depends(get_consented_borrower_profile),
+    db: Session = Depends(get_db),
+) -> DocumentResponse:
+    """Attach a PDF/PNG/JPG (max 5 MB, 3 per entry) to a PENDING entry; stored encrypted."""
+    record = service.get_owned_evidence(db, profile, evidence_id)
+    content = file.file.read(settings.MAX_DOCUMENT_BYTES + 1)
+    document, used_elsewhere = documents.upload_document(
+        db,
+        profile=profile,
+        user=current_user,
+        record=record,
+        filename=file.filename,
+        content=content,
+    )
+    return service.document_response(document, possible_duplicate=used_elsewhere)
+
+
+@router.delete(
+    "/{evidence_id}/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_evidence_document(
+    evidence_id: uuid.UUID,
+    document_id: uuid.UUID,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(require_role(RoleName.BORROWER)),
+    profile: BorrowerProfile = Depends(get_current_borrower_profile),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Remove a document from a PENDING entry (allowed without consent)."""
+    record = service.get_owned_evidence(db, profile, evidence_id)
+    document = documents.get_document_for_entry(db, record, document_id)
+    documents.delete_document(db, user=current_user, record=record, document=document)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{evidence_id}/documents/{document_id}/download")
+def download_evidence_document(
+    evidence_id: uuid.UUID,
+    document_id: uuid.UUID,
+    current_user: User = Depends(require_role(RoleName.BORROWER)),
+    profile: BorrowerProfile = Depends(get_current_borrower_profile),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Decrypt and return one of the borrower's own documents (audited)."""
+    record = service.get_owned_evidence(db, profile, evidence_id)
+    document = documents.get_document_for_entry(db, record, document_id)
+    return documents.download_document(
+        db, actor=current_user, record=record, document=document, subject_user_id=profile.user_id
+    )

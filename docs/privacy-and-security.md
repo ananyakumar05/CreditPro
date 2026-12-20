@@ -32,7 +32,11 @@
 - Only administrators can read the audit trail (`GET /api/v1/admin/audit-logs`).
 - Limitation: a database owner can still `TRUNCATE`; a separate least-privilege DB role is required for production.
 
-## 5. Document Protection & Secrets Hygiene (Upcoming + Ongoing)
+## 5. Document Protection & Secrets Hygiene
 
-- Uploaded evidence documents will be stored in `backend/private_uploads/`, outside public web roots, and served only via authenticated, role-authorized endpoints.
-- Secrets, `.env` files, credentials, and uploaded user documents remain excluded from Git via `.gitignore`.
+- Evidence documents (PDF, PNG, JPG; max 5 MB; max 3 per entry) are validated by their **actual file signature**, and the extension must match the detected type.
+- Files are **encrypted at rest** with Fernet (`cryptography` package; AES-128-CBC + HMAC-SHA256) using `DOCUMENT_ENCRYPTION_KEYS` from the local `.env`. They are written atomically under `backend/private_uploads/` with random names (`<random>.enc`) and owner-only permissions (`0600`). The directory is git-ignored and never served by a web server.
+- Files are returned only through authenticated routes: borrowers may download their own documents; administrators may download for review unless the borrower's core consent is withdrawn. Every upload, removal and download is audited (without file names). Downloads are sent as attachments with `X-Content-Type-Options: nosniff`, `Cache-Control: no-store` and a sandboxing CSP, and are integrity-checked against the stored SHA-256.
+- If no valid key is configured, upload and download return 503 with a clear message; other features keep working. If a DB write fails after a file is stored, the file is removed (no orphans).
+- **Key-management limitations (honest):** keys live in a local `.env` (no KMS/HSM); `MultiFernet` lets a new key be added for encryption while old keys still decrypt, but existing files are **not re-encrypted** automatically; losing a key makes its files unrecoverable, so keys must be backed up securely; there is no virus/malware scanning of uploads.
+- Secrets, `.env` files, credentials, demo credentials and uploaded documents are excluded from Git via `.gitignore`.

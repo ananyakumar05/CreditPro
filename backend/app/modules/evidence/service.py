@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi import HTTPException, status
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.audit.models import AuditAction, AuditEntityType
@@ -21,8 +21,9 @@ from app.modules.audit.service import record_audit_event
 from app.modules.auth.models import RoleName, User
 from app.modules.borrowers.models import BorrowerProfile
 from app.modules.evidence.categories import CategoryDefinition, get_category
-from app.modules.evidence.models import EvidenceRecord, EvidenceStatus
+from app.modules.evidence.models import EvidenceDocument, EvidenceRecord, EvidenceStatus
 from app.modules.evidence.schemas import (
+    DocumentResponse,
     EvidenceCreateRequest,
     EvidenceResponse,
     EvidenceUpdateRequest,
@@ -339,11 +340,50 @@ def _invoice_payments(db: Session, record: EvidenceRecord) -> InvoicePaymentSumm
     )
 
 
+def document_counts(db: Session, evidence_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    """Document count per evidence entry, in one query (avoids N+1 in lists)."""
+    if not evidence_ids:
+        return {}
+    rows = db.execute(
+        select(EvidenceDocument.evidence_id, func.count(EvidenceDocument.id))
+        .where(EvidenceDocument.evidence_id.in_(evidence_ids))
+        .group_by(EvidenceDocument.evidence_id)
+    )
+    return {evidence_id: count for evidence_id, count in rows}
+
+
+def document_response(document: EvidenceDocument, *, possible_duplicate: bool = False) -> DocumentResponse:
+    return DocumentResponse(
+        id=document.id,
+        evidence_id=document.evidence_id,
+        original_filename=document.original_filename,
+        content_type=document.content_type,
+        size_bytes=document.size_bytes,
+        uploaded_at=document.uploaded_at,
+        possible_duplicate=possible_duplicate,
+    )
+
+
 def to_response(
-    db: Session, record: EvidenceRecord, *, include_links: bool = False
+    db: Session,
+    record: EvidenceRecord,
+    *,
+    include_links: bool = False,
+    document_count: int | None = None,
 ) -> EvidenceResponse:
     definition = get_category(record.category)
-    document_count = 0  # documents arrive in module M3
+    documents: list[EvidenceDocument] | None = None
+    if include_links:
+        documents = list(
+            db.scalars(
+                select(EvidenceDocument)
+                .where(EvidenceDocument.evidence_id == record.id)
+                .order_by(EvidenceDocument.uploaded_at, EvidenceDocument.id)
+            )
+        )
+        document_count = len(documents)
+    elif document_count is None:
+        document_count = document_counts(db, [record.id]).get(record.id, 0)
     is_pending = record.status == EvidenceStatus.PENDING.value
     response = EvidenceResponse(
         id=record.id,
@@ -369,6 +409,8 @@ def to_response(
         can_edit=is_pending,
         can_withdraw=is_pending,
     )
+    if documents is not None:
+        response.documents = [document_response(d) for d in documents]
     if include_links:
         invoice_id = record.details.get("invoice_evidence_id")
         if record.category == "CUSTOMER_PAYMENT" and invoice_id:

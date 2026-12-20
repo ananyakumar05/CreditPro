@@ -25,6 +25,9 @@ class AuditAction(StrEnum):
     EVIDENCE_SUBMITTED = "EVIDENCE_SUBMITTED"
     EVIDENCE_UPDATED = "EVIDENCE_UPDATED"
     EVIDENCE_WITHDRAWN = "EVIDENCE_WITHDRAWN"
+    DOCUMENT_UPLOADED = "DOCUMENT_UPLOADED"
+    DOCUMENT_DELETED = "DOCUMENT_DELETED"
+    DOCUMENT_DOWNLOADED = "DOCUMENT_DOWNLOADED"
 
 
 class AuditEntityType(StrEnum):
@@ -32,6 +35,7 @@ class AuditEntityType(StrEnum):
     CONSENT_RECORD = "consent_record"
     BORROWER_PROFILE = "borrower_profile"
     EVIDENCE_RECORD = "evidence_record"
+    EVIDENCE_DOCUMENT = "evidence_document"
 
 
 class AuditLog(Base):
