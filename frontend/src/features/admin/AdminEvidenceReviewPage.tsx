@@ -46,6 +46,13 @@ export function AdminEvidenceReviewPage() {
     verificationApi.rejectionReasons().then(setReasons).catch(() => setReasons([]));
   }, [load]);
 
+  function openDecision(next: "none" | "verify" | "reject") {
+    // Start every decision form empty so text from a cancelled form never carries over.
+    setNote("");
+    setReasonCode("");
+    setMode(next);
+  }
+
   async function submitDecision(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!id) return;
@@ -222,10 +229,10 @@ export function AdminEvidenceReviewPage() {
                   <CardContent>
                     {mode === "none" ? (
                       <div className="flex flex-col gap-2">
-                        <Button disabled={data.review_paused} onClick={() => setMode("verify")}>
+                        <Button disabled={data.review_paused} onClick={() => openDecision("verify")}>
                           <CheckCircle2 className="h-4 w-4" /> Verify
                         </Button>
-                        <Button variant="destructive" disabled={data.review_paused} onClick={() => setMode("reject")}>
+                        <Button variant="destructive" disabled={data.review_paused} onClick={() => openDecision("reject")}>
                           <XCircle className="h-4 w-4" /> Reject
                         </Button>
                       </div>
@@ -285,7 +292,7 @@ export function AdminEvidenceReviewPage() {
                           >
                             {busy ? "Saving…" : mode === "reject" ? "Confirm rejection" : "Confirm verification"}
                           </Button>
-                          <Button type="button" variant="outline" onClick={() => setMode("none")}>
+                          <Button type="button" variant="outline" onClick={() => openDecision("none")}>
                             Cancel
                           </Button>
                         </div>

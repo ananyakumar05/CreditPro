@@ -82,8 +82,8 @@ export function StartupOnboardingPage() {
           <CardHeader>
             <CardTitle>Business Identity & Operating Profile</CardTitle>
             <CardDescription>
-              This baseline structures upcoming revenue, invoice, and
-              operating-bill evidence in later phases.
+              This profile shapes the revenue, invoice and operating-bill
+              evidence you can add after onboarding.
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -104,8 +104,8 @@ export function FarmerOnboardingPage() {
           <CardHeader>
             <CardTitle>Agricultural Activity & Regional Profile</CardTitle>
             <CardDescription>
-              This baseline helps organize seasonal crop, input cost, and
-              harvest-sale evidence in later phases.
+              This profile shapes the seasonal crop, input-cost and harvest-sale
+              evidence you can add after onboarding.
             </CardDescription>
           </CardHeader>
           <CardContent>

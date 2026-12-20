@@ -363,7 +363,7 @@ export function BorrowerDashboardPage() {
               </Card>
             </div>
 
-            {/* Upcoming Phase Placeholders */}
+            {/* Evidence and progress */}
             <div className="grid gap-5 md:grid-cols-2">
               <Card>
                 <CardHeader>

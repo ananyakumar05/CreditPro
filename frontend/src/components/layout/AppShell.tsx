@@ -93,7 +93,7 @@ export function AppShell({
 
           {session && (
             <div className="flex items-center gap-3">
-              <div className="hidden text-right sm:block">
+              <div className="hidden text-right xl:block">
                 <p className="text-sm font-medium text-slate-800">
                   {session.user.full_name}
                 </p>
