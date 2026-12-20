@@ -1,22 +1,31 @@
 # Privacy and Security Guidelines
 
-> **Status:** Baseline policy aligned with [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md). Enforcement will be implemented across upcoming feature phases.
+> **Status:** Phase 2 authentication, consent, and RBAC protections implemented. Document storage/audit enforcement will be added in upcoming evidence/verification phases.
 
-## 1. Data Collection & Consent
+## 1. Authentication, Tokens & CSRF
 
-- Obtain explicit, recorded consent before collecting or processing borrower financial evidence.
-- Collect only information necessary for profile building and verification (data minimization).
-- Do not implement continuous location tracking.
+- Passwords are validated for strength (10–128 characters, mixed case, digit, special character) and hashed with **Argon2id** (`argon2-cffi`). Plaintext passwords and hashes are never returned in API responses or logs.
+- JWT access tokens are signed with `JWT_SECRET_KEY` (loaded from environment/`.env`, never hardcoded) and stored in an **`HttpOnly`, `SameSite=Lax` cookie** rather than browser `localStorage`.
+- Repeated failed sign-ins are throttled (HTTP 429 with `Retry-After`): by default 5 failures per IP + email and 20 per IP within 15 minutes. A successful sign-in clears the IP + email counter. **Limitation:** counters are held in process memory, so they reset on restart and are not shared across multiple worker processes.
+- When an authenticated request returns 401 (expired or invalid session), the frontend clears its session state and returns the user to sign-in with an explanatory notice.
+- In development the SPA calls same-origin `/api` through the Vite proxy so the `SameSite=Lax` cookies stay first-party.
+- State-changing authenticated endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) enforce double-submit CSRF protection via the `creditpro_csrf_token` cookie and `X-CSRF-Token` request header.
 
-## 2. Access Control & Document Protection
+## 2. Role-Based Access Control & Admin Provisioning
 
-- Enforce strict **Role-Based Access Control (RBAC)** separating `Borrower` and `Administrator` capabilities, plus ownership checks so borrowers can only access their own records and files.
-- Store uploaded evidence documents in a **private local backend directory** (`backend/private_uploads/`), completely outside static/public web roots.
-- Serve document downloads exclusively through authenticated, role-authorized backend endpoints.
-- Validate uploaded file types, sizes, and sanitized storage filenames before persisting to disk.
+- Public registration (`/api/v1/auth/register`) strictly creates `BORROWER` accounts and rejects extra fields such as `role`.
+- `ADMIN` accounts can only be provisioned by an existing authorized `ADMIN` (`POST /api/v1/admin/admins`) or via the non-production CLI bootstrap (`python -m app.db.seed_admin`).
+- Endpoints enforce role guards (`BORROWER` vs. `ADMIN`) via `require_role(...)`.
 
-## 3. Auditability & Secrets Hygiene
+## 3. Data Collection & Consent
 
-- Maintain audit log entries for consent events, evidence verification decisions, and sensitive administrative actions.
-- Keep secrets, `.env` files, credentials, and uploaded user documents out of Git history via `.gitignore`.
-- Do not assume local processing alone guarantees privacy; apply authentication, authorization, and secure transport practices consistently.
+- Explicit `CORE_PLATFORM_PROCESSING` consent is captured and verified before borrower profile onboarding.
+- `OPTIONAL_DATA_SHARING` consent is strictly optional; declining or withdrawing it never blocks onboarding or causes a negative assessment.
+- Withdrawing core consent blocks profile edits (and, in later modules, new evidence and assessments) with an explanatory 403; existing records are kept and the borrower can restore consent from the dashboard.
+- Consent history is preserved: withdrawal updates the active record (`granted = false`, `revoked_at` set), and subsequent grants create new records.
+- Only coarse regional fields (`state`, `district`) are collected; no continuous location tracking is implemented.
+
+## 4. Document Protection & Secrets Hygiene (Upcoming + Ongoing)
+
+- Uploaded evidence documents will be stored in `backend/private_uploads/`, outside public web roots, and served only via authenticated, role-authorized endpoints.
+- Secrets, `.env` files, credentials, and uploaded user documents remain excluded from Git via `.gitignore`.

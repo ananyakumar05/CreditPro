@@ -6,7 +6,10 @@ CreditPro is a web-based alternative creditworthiness profile-building platform 
 
 ## Project Stage
 
-Repository and workspace initialization only. Application features (authentication, database models, evidence submission, verification, rule-based assessment, and dashboards) are not yet implemented.
+Pre-ML MVP in progress. Implemented and browser-verified (20 Dec 2026): borrower registration and login,
+consent capture and withdrawal, farmer and startup onboarding, borrower dashboard, administrator console
+and admin provisioning. Evidence submission, verification, audit log and rule-based assessment are being
+built module by module; see [`docs/dev-notes/`](./docs/dev-notes/) for the plan and development log.
 
 ## Architecture & Tech Stack
 
@@ -14,7 +17,7 @@ Repository and workspace initialization only. Application features (authenticati
 - **Frontend:** React + TypeScript + Vite + Tailwind CSS + shadcn/ui
 - **Backend:** Python + FastAPI + SQLAlchemy + Alembic
 - **Database:** PostgreSQL
-- **Evidence Storage:** Private local backend directory (`backend/private_uploads/`), accessible only through authenticated, role-authorized endpoints (not yet implemented)
+- **Evidence Storage:** Private local backend directory (`backend/private_uploads/`), accessible only through authenticated, role-authorized endpoints (planned, module M3)
 - **Initial Assessment:** Transparent rule-based engine (no ML libraries installed in the initial phase)
 
 ## Repository Structure
@@ -55,6 +58,10 @@ npm install
 cp .env.example .env
 npm run dev
 ```
+
+The frontend calls same-origin `/api/...`; the Vite dev server proxies these requests to the backend
+(`VITE_DEV_API_PROXY_TARGET`, default `http://127.0.0.1:8000`). This keeps the HttpOnly auth cookie
+first-party whether you open `localhost:5173` or `127.0.0.1:5173`. Leave `VITE_API_BASE_URL` empty locally.
 
 Run frontend typecheck and build:
 ```bash

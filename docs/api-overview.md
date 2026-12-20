@@ -1,23 +1,38 @@
-# API Overview (Planned)
+# API Overview
 
-> **Status:** Phase 1 skeleton. Currently `GET /health` and `GET /health/db` are implemented.
+> **Status:** Phase 2 implemented (`health`, `auth`, `consent`, `borrowers` onboarding, and `admin` baseline endpoints). Evidence, verification, and assessment endpoints remain planned for later phases.
 
 ## 1. Implemented Endpoints
 
-| Method | Path | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/health` | Public | Basic service health and environment check |
-| `GET` | `/health/db` | Public | PostgreSQL connectivity check (`SELECT 1`) |
+### System
+- `GET /health` — Service health and environment status (public)
+- `GET /health/db` — PostgreSQL connectivity check (`SELECT 1`, public)
 
-## 2. Planned MVP API Domains
+### Authentication (`/api/v1/auth`)
+- `POST /api/v1/auth/register` — Public **Borrower-only** registration; sets `HttpOnly` JWT cookie + `creditpro_csrf_token` cookie
+- `POST /api/v1/auth/login` — Authenticates email/password via Argon2id and sets auth + CSRF cookies
+- `POST /api/v1/auth/logout` — Clears auth and CSRF cookies (authenticated + CSRF-checked)
+- `GET /api/v1/auth/me` — Returns current user summary and derived onboarding state (authenticated)
 
-- `/api/v1/auth/*` — Registration, login, token refresh/current user, consent recording
-- `/api/v1/borrowers/*` — Borrower profile creation, retrieval, and segment updates
+### Consent (`/api/v1/consent`)
+- `GET /api/v1/consent/policy` — Lists current consent policy metadata (`CORE_PLATFORM_PROCESSING` required; `OPTIONAL_DATA_SHARING` optional)
+- `GET /api/v1/consent/me` — Lists full consent history for the current user (authenticated)
+- `POST /api/v1/consent` — Records explicit consent grant or optional decline (authenticated + CSRF-checked)
+- `POST /api/v1/consent/{consent_id}/revoke` — Withdraws an active consent record in place while preserving history (authenticated + CSRF-checked)
+
+### Borrower Onboarding (`/api/v1/borrowers`)
+- `GET /api/v1/borrowers/me` — Returns current `BORROWER` profile (`BORROWER` role)
+- `POST /api/v1/borrowers/onboarding/farmer` — Creates `FARMER` profile (requires `BORROWER` role + active `CORE_PLATFORM_PROCESSING` consent + CSRF)
+- `POST /api/v1/borrowers/onboarding/startup` — Creates `STARTUP` profile (requires `BORROWER` role + active `CORE_PLATFORM_PROCESSING` consent + CSRF)
+- `PUT /api/v1/borrowers/me` — Updates borrower profile within existing segment (`BORROWER` role + CSRF)
+
+### Administrator (`/api/v1/admin`)
+- `GET /api/v1/admin/overview` — Aggregate account/profile counts (`ADMIN` role)
+- `GET /api/v1/admin/users` — Lists accounts without exposing password hashes (`ADMIN` role)
+- `POST /api/v1/admin/admins` — Provisions another `ADMIN` account (`ADMIN` role + CSRF)
+
+## 2. Planned Future API Domains
+
 - `/api/v1/evidence/*` — Evidence submission, listing, and authenticated/authorized private file download endpoints
-- `/api/v1/verification/*` — Administrator-only verification queue and review actions
-- `/api/v1/assessment/*` — Profile assessment generation, progress tracking, and rule explanations
-
-## 3. Role-Based Access Control (RBAC)
-
-- **Borrower:** Can manage only their own profile, consent, evidence submissions, private evidence downloads, and assessment views.
-- **Administrator:** Can review submitted evidence, access borrower evidence files for verification, record verification decisions, and view audit logs.
+- `/api/v1/verification/*` — Administrator verification queue and review actions
+- `/api/v1/assessment/*` — Rule-based profile assessment generation and explanations

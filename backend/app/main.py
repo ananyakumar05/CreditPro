@@ -6,13 +6,17 @@ from sqlalchemy.orm import Session
 import app.db.models  # noqa: F401
 from app.core.config import settings
 from app.db.session import check_database_connection, get_db
+from app.modules.auth.admin_router import router as admin_router
+from app.modules.auth.consent_router import router as consent_router
+from app.modules.auth.router import router as auth_router
+from app.modules.borrowers.router import router as borrowers_router
 
 
 def create_app() -> FastAPI:
-    """Create and configure the FastAPI application skeleton."""
+    """Create and configure the FastAPI application."""
     application = FastAPI(
         title=settings.APP_NAME,
-        version="0.1.0",
+        version="0.2.0",
         debug=settings.DEBUG,
     )
 
@@ -43,6 +47,11 @@ def create_app() -> FastAPI:
             ) from exc
 
         return {"status": "ok", "database": "connected"}
+
+    application.include_router(auth_router)
+    application.include_router(consent_router)
+    application.include_router(borrowers_router)
+    application.include_router(admin_router)
 
     return application
 

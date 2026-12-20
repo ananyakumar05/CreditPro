@@ -17,6 +17,9 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.main import app
 
+if not settings.JWT_SECRET_KEY:
+    settings.JWT_SECRET_KEY = "test-only-ephemeral-jwt-secret-key-minimum-32-chars"
+
 ALLOWED_TEST_DB_NAME = "creditpro_test"
 FORBIDDEN_DB_NAMES = frozenset(
     {"creditpro_dev", "postgres", "template0", "template1", "truststack"}
@@ -106,6 +109,15 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
         )
         session.commit()
         session.close()
+
+
+@pytest.fixture(autouse=True)
+def _reset_login_rate_limiter() -> Generator[None, None, None]:
+    from app.modules.auth.router import login_rate_limiter
+
+    login_rate_limiter.reset()
+    yield
+    login_rate_limiter.reset()
 
 
 @pytest.fixture()

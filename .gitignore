@@ -47,3 +47,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Local synthetic demo/test credentials (never commit)
+backend/.demo-credentials

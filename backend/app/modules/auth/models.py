@@ -75,6 +75,7 @@ class User(TimestampMixin, Base):
     )
     email: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("roles.id", ondelete="RESTRICT"),
@@ -86,6 +87,10 @@ class User(TimestampMixin, Base):
         nullable=False,
         default=True,
         server_default=text("true"),
+    )
+    last_login_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )
 
     role: Mapped[Role] = relationship(back_populates="users")

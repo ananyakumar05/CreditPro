@@ -1,13 +1,71 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+
+import { AuthProvider } from "@/context/AuthContext";
+import { AdminDashboardPage } from "@/features/admin/AdminDashboardPage";
+import { ConsentCapturePage } from "@/features/auth/ConsentCapturePage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { RegisterPage } from "@/features/auth/RegisterPage";
+import { BorrowerDashboardPage } from "@/features/profile/BorrowerDashboardPage";
+import { FarmerOnboardingPage } from "@/features/profile/FarmerOnboardingPage";
+import { SegmentSelectionPage } from "@/features/profile/SegmentSelectionPage";
+import { StartupOnboardingPage } from "@/features/profile/StartupOnboardingPage";
+import {
+  ProfileOnboardingGuard,
+  ProtectedRoute,
+  PublicOnlyRoute,
+} from "@/routes/RouteGuards";
+
 export function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="max-w-md space-y-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">CreditPro</h1>
-        <p className="text-sm text-slate-600">
-          Frontend workspace initialized. Application modules are not yet implemented.
-        </p>
-      </div>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["BORROWER"]} />}>
+            <Route
+              path="/onboarding/consent"
+              element={<ConsentCapturePage />}
+            />
+          </Route>
+
+          <Route element={<ProfileOnboardingGuard />}>
+            <Route
+              path="/onboarding/segment"
+              element={<SegmentSelectionPage />}
+            />
+            <Route
+              path="/onboarding/farmer"
+              element={<FarmerOnboardingPage />}
+            />
+            <Route
+              path="/onboarding/startup"
+              element={<StartupOnboardingPage />}
+            />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={["BORROWER"]}
+                requireCompletedOnboarding
+              />
+            }
+          >
+            <Route path="/dashboard" element={<BorrowerDashboardPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

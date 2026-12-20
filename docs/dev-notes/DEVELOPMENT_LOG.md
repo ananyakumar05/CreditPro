@@ -1,0 +1,87 @@
+# CreditPro Development Log
+
+Running record of decisions and progress. Newest entries at the bottom.
+
+## 2026-12-20: Audit and requirements decisions
+
+**Audit:** see `00-audit-2026-12-20.md`. 19 backend tests pass; typecheck and build pass; dev DB at head;
+browser journeys not yet verified; Phase 2 uncommitted.
+
+**Approved decisions (team, 20 Dec):**
+- Process:
+  - Fix the API origin cookie issue, add the consent restriction on profile edits, and handle expired sessions.
+  - Browser-verify and commit Phase 2.
+  - One branch per module; merge to `main` only after tests and verification pass.
+- Synthetic demo accounts (farmer, startup, admin): clearly labelled; credentials never committed.
+- Evidence:
+  - One shared table with common fields plus JSONB details, validated in the app.
+  - The category set is extensible, with the additions for equipment, farm operating costs, customer payments, other business income, insurance and other recurring expenses.
+  - Documents are optional; self-declared and document-supported entries are distinguished.
+  - Pending entries are editable and withdrawable; decided entries are locked; resubmissions link to the original.
+- Documents:
+  - PDF, JPG or PNG, at most 5 MB, 3 per entry.
+  - The real file signature is checked; files are stored under random names; only the owner and admins can access them; downloads are audited.
+  - Fernet encryption at rest, with the key kept only in a local `.env`.
+- Verification:
+  - Statuses are Pending, Verified, Rejected and Withdrawn ("Needs more info" deferred).
+  - A rejection needs a reason code and an explanation.
+  - Any single admin may review.
+  - Append-only audit log.
+- Admin: review queue (oldest first), searchable borrower list, borrower detail page. No user deactivation.
+- Assessment:
+  - Profile Confidence (Low/Medium/High) is kept separate from Financial Activity (inflows, outflows, surplus, regularity).
+  - Only verified evidence counts financially.
+  - 12-month window; freshness configurable per category and segment; seasonal rules for farmers; 90 days for startup recurring evidence.
+  - Snapshots on verification decisions, de-duplicated.
+  - No credit-score number.
+- Borrower: profile editing; segment cannot change. Withdrawn core consent blocks new evidence and assessments but keeps history.
+- **Pre-ML phase:** no ML training, models or SHAP. Design the data so a future, separately consented ML phase can use it without a rewrite.
+
+**Plan:** `01-implementation-plan.md` drafted for team review. Implementation not started.
+
+## 2026-12-20: Plan approved; M0 (fixes + Phase 2 closeout)
+
+**Plan approved** with clarifications (invoice–payment linking, farmer crop-cycle precedence over default
+seasons, login rate limiting assessed as small). See section 0 of `01-implementation-plan.md`.
+
+**Changes (branch `feat/m0-phase2-closeout`):**
+- API origin: Vite dev/preview proxy for `/api`; the API client now defaults to same-origin. Cookies work on both
+  `localhost:5173` and `127.0.0.1:5173`.
+- Consent: `PUT /borrowers/me` requires active core consent (shared message). The dashboard now has a
+  "Restore Core Consent" button (this was missing: after withdrawal there was no way back), a confirmation
+  before withdrawing, and a notice explaining the restrictions.
+- Expired session: the API client emits an event on 401 (except login/register/logout). `AuthContext` clears
+  the session, the route guards redirect to `/login`, and the login page shows "Your session has expired".
+- Login throttling: `app/core/rate_limit.py`, 5 failures per IP + email and 20 per IP per 15 minutes, giving
+  429 + Retry-After.
+- New tests: profile update blocked after withdrawal (and allowed after regrant); throttling; counter reset.
+
+**Verification:**
+- pytest: 22 passed (1 harmless httpx deprecation warning).
+- tsc and build: pass.
+- Alembic downgrade base → upgrade head → downgrade -1 → upgrade head on `creditpro_test`: OK.
+- Browser (in-app browser, real servers, synthetic accounts `m0.*@example.com`):
+  - Registration: client-side password rules; the server rejects a reserved `.test` email domain with a message.
+  - Consent: the submit button is disabled until core consent is ticked; optional sharing can be declined or granted.
+  - Farmer onboarding (on 127.0.0.1) and startup onboarding (on localhost) reach the dashboard with persisted data.
+  - Session persists across reload.
+  - Withdraw core consent: warning shown; real PUT returns 403; restore works; history shows 3 events.
+  - Borrower opening `/admin` is redirected; admin API returns 403.
+  - Expired session (simulated by restarting the backend with a different signing key): redirect to login with
+    the notice.
+  - Logout clears cookies (`/me` returns 401).
+  - Wrong password gives "Invalid email or password"; the 6th attempt gives the 429 message.
+  - Admin login reaches the console with real counts; provisioning another admin works.
+  - Admin opening `/dashboard` is redirected; borrower API returns 403 for admin; an admin POST without CSRF
+    returns 403.
+  - Signed-out visit to `/admin` goes to `/login` with no false "expired" notice.
+
+**Observed but not fixed in M0 (cosmetic, for the B1 dashboard rework):** profile attribute values are shown with
+a generic formatter, e.g. "Fpo Cooperative", "Small 1 2 Ha", "3 10", "B2b". Use the onboarding form labels instead.
+
+**Notes and limitations:**
+- Migration `6c2b04635f48` adds a NOT NULL `password_hash` with no default; it only applies cleanly to a DB with no
+  pre-existing users (fine for fresh setups).
+- The desktop preview launcher cannot read `~/Downloads` (macOS privacy permission), so dev servers were run from
+  the shell.
+- Synthetic local test credentials are kept in the git-ignored `backend/.demo-credentials`.

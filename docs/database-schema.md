@@ -1,6 +1,6 @@
 # Database Schema & Migration Plan
 
-> **Status:** Phase 1 core tables (`roles`, `users`, `consent_records`, `borrower_profiles`) are implemented via Alembic revision `46e20a78a24a`. Later domain tables remain planned.
+> **Status:** Phase 1 & Phase 2 core tables (`roles`, `users` with credentials, `consent_records`, `borrower_profiles`) are implemented via Alembic revisions `46e20a78a24a` and `6c2b04635f48`. Later domain tables remain planned.
 
 ## 1. Migration & Seeding Workflow
 
@@ -20,10 +20,11 @@
 - `id` (`UUID`, PK)
 - `email` (`VARCHAR(255)`, `NOT NULL`) — normalized to trimmed lowercase in Python (`@validates`) and enforced by DB check constraint (`email = lower(btrim(email)) AND length(btrim(email)) > 0`) plus case-insensitive unique index `uq_users_email_lower` on `lower(email)`
 - `full_name` (`VARCHAR(150)`, `NOT NULL`)
+- `password_hash` (`VARCHAR(255)`, `NOT NULL`) — Argon2id hash (never returned in API responses)
 - `role_id` (`UUID`, FK → `roles.id` `ON DELETE RESTRICT`, `NOT NULL`, indexed)
 - `is_active` (`BOOLEAN`, `NOT NULL`, default `true`)
+- `last_login_at` (`TIMESTAMPTZ`, nullable)
 - `created_at`, `updated_at` (`TIMESTAMPTZ`, `NOT NULL`)
-- *(Authentication credentials/password hashes are deferred to the Authentication phase.)*
 
 ### `consent_records` (`app/modules/auth/models.py`)
 - `id` (`UUID`, PK)

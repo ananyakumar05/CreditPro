@@ -8,11 +8,14 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
 from app.modules.auth.consent import grant_consent, revoke_consent
 from app.modules.auth.models import ConsentRecord, Role, RoleName, User
 from app.modules.auth.seed import seed_roles
 from app.modules.borrowers.models import BorrowerProfile, BorrowerSegment
 from tests.conftest import validate_test_database_url
+
+SAMPLE_TEST_HASH = hash_password("SyntheticTest#2026")
 
 
 def test_safety_guard_rejects_dev_and_unrelated_databases() -> None:
@@ -49,6 +52,7 @@ def test_user_email_normalization_and_case_insensitive_uniqueness(
     user = User(
         email="  Farmer.Test@Example.COM ",
         full_name="Test Farmer One",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=borrower_role.id,
     )
     db_session.add(user)
@@ -62,6 +66,7 @@ def test_user_email_normalization_and_case_insensitive_uniqueness(
     duplicate_orm = User(
         email="FARMER.TEST@example.com",
         full_name="Duplicate Farmer",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=borrower_role.id,
     )
     db_session.add(duplicate_orm)
@@ -73,13 +78,14 @@ def test_user_email_normalization_and_case_insensitive_uniqueness(
     with pytest.raises(IntegrityError):
         db_session.execute(
             text(
-                "INSERT INTO users (id, email, full_name, role_id) "
-                "VALUES (:id, :email, :full_name, :role_id)"
+                "INSERT INTO users (id, email, full_name, password_hash, role_id) "
+                "VALUES (:id, :email, :full_name, :password_hash, :role_id)"
             ),
             {
                 "id": uuid.uuid4(),
                 "email": "FARMER.TEST@example.com",
                 "full_name": "Raw SQL Duplicate",
+                "password_hash": SAMPLE_TEST_HASH,
                 "role_id": borrower_role.id,
             },
         )
@@ -94,6 +100,7 @@ def test_user_crud_and_role_delete_restriction(db_session: Session) -> None:
     user = User(
         email="crud.user@example.com",
         full_name="Initial Name",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=borrower_role.id,
     )
     db_session.add(user)
@@ -133,6 +140,7 @@ def test_consent_history_preserved_across_revoke_and_regrant(
     user = User(
         email="consent.user@example.com",
         full_name="Consent Test User",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=roles[RoleName.BORROWER.value].id,
     )
     db_session.add(user)
@@ -220,11 +228,13 @@ def test_borrower_profile_segments_extensible_details_and_constraints(
     farmer_user = User(
         email="farmer.sample@example.com",
         full_name="Sample Farmer",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=borrower_role.id,
     )
     startup_user = User(
         email="startup.sample@example.com",
         full_name="Sample Founder",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=borrower_role.id,
     )
     db_session.add_all([farmer_user, startup_user])
@@ -290,6 +300,7 @@ def test_borrower_profile_segments_extensible_details_and_constraints(
     other_user = User(
         email="other.sample@example.com",
         full_name="Other Sample",
+        password_hash=SAMPLE_TEST_HASH,
         role_id=borrower_role.id,
     )
     db_session.add(other_user)
