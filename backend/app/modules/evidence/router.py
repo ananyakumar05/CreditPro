@@ -113,6 +113,28 @@ def edit_evidence(
     return service.to_response(db, record, include_links=True)
 
 
+@router.post(
+    "/{evidence_id}/resubmit",
+    response_model=EvidenceResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def resubmit_evidence(
+    evidence_id: uuid.UUID,
+    payload: EvidenceUpdateRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(require_role(RoleName.BORROWER)),
+    profile: BorrowerProfile = Depends(get_consented_borrower_profile),
+    db: Session = Depends(get_db),
+) -> EvidenceResponse:
+    """Resubmit a corrected version of a REJECTED entry (same category; new PENDING entry).
+
+    Documents are not copied; attach supporting documents to the new entry.
+    """
+    original = service.get_owned_evidence(db, profile, evidence_id)
+    record = service.resubmit_evidence(db, profile, current_user, original, payload)
+    return service.to_response(db, record, include_links=True)
+
+
 @router.post("/{evidence_id}/withdraw", response_model=EvidenceResponse)
 def withdraw_evidence(
     evidence_id: uuid.UUID,

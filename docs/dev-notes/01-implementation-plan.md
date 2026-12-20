@@ -77,7 +77,7 @@ M0 Fixes + Phase 2 verify/commit
 | M1 | Audit log | 22 Dec | A |
 | M2 | Evidence records + borrower evidence UI | 22–25 Dec | A |
 | M3 | Document upload/download + encryption | 24–27 Dec | A (reassigned 20 Dec; built in A's session) |
-| M4 | Verification workflow + admin screens | 27–30 Dec | B |
+| M4 | Verification workflow + admin screens | 27–30 Dec | A (reassigned 20 Dec; built in A's session) |
 | M5 | Assessment engine, progress, snapshots + UI | 28 Dec–2 Jan | A (engine), B (progress/profile edit) |
 | M6 | Demo seed, full end-to-end run, screenshots | 3–4 Jan | B, both verify |
 | M7 | Documentation and Review 1 pack | 5–7 Jan | Both |
@@ -420,7 +420,8 @@ The shared layer gets:
 
 ## 12. Suggested division of work
 
-> **Ownership change (20 Dec 2026):** M3 was reassigned from Developer B to Developer A and built under A's name.
+> **Ownership change (20 Dec 2026):** at the team's request, M3, M4 and the remaining modules (M5–M7) were
+> reassigned to Developer A and built in Developer A's session under A's name.
 > Developer B's remaining share (M4 or replacement modules) is still to be agreed and recorded here; the
 > contribution records must reflect who actually built and can explain each module.
 

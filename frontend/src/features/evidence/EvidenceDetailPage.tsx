@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, ArrowLeft, CheckCircle2, Info, Pencil, Undo2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Info, Pencil, RotateCcw, Undo2 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "@/api/client";
@@ -8,46 +8,26 @@ import {
   ConsentRestrictionBanner,
   useHasCoreConsent,
 } from "@/components/evidence/ConsentRestrictionBanner";
+import { EvidenceDetailsList } from "@/components/evidence/EvidenceDetailsList";
 import { EvidenceDocuments } from "@/components/evidence/EvidenceDocuments";
+import { ReviewOutcomeCard } from "@/components/evidence/ReviewOutcomeCard";
 import {
   EvidenceBasisBadge,
   EvidenceStatusBadge,
-  FLOW_ROLE_LABELS,
   STATUS_EXPLANATIONS,
 } from "@/components/evidence/EvidenceBadges";
 import { AppShell } from "@/components/layout/AppShell";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { CategorySpec, EvidenceResponse, FieldSpec } from "@/types/api";
-import { formatDate, formatDateTime, formatINR, formatPeriod } from "@/utils/format";
+import type { CategorySpec, EvidenceResponse } from "@/types/api";
+import { formatINR } from "@/utils/format";
 
 const COVERAGE_LABELS = {
   NO_LINKED_PAYMENTS: "No linked payments yet",
   PARTLY_PAID: "Partly paid",
   FULLY_PAID: "Fully paid",
 } as const;
-
-function displayValue(field: FieldSpec | undefined, value: unknown): string {
-  if (value === null || value === undefined || value === "") return "—";
-  if (!field) return String(value);
-  if (field.type === "select") {
-    return field.options?.find((o) => o.value === value)?.label ?? String(value);
-  }
-  if (field.type === "date") return formatDate(String(value));
-  if (field.type === "boolean") return value ? "Yes" : "No";
-  if (field.label.includes("₹")) return formatINR(String(value));
-  return String(value);
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5 border-b border-slate-100 py-2.5 last:border-0 sm:flex-row sm:justify-between sm:gap-4">
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="text-sm text-slate-900 sm:text-right">{children}</dd>
-    </div>
-  );
-}
 
 export function EvidenceDetailPage() {
   const { id } = useParams();
@@ -132,41 +112,34 @@ export function EvidenceDetailPage() {
                 <CardDescription className="pt-2">{STATUS_EXPLANATIONS[record.status]}</CardDescription>
               </CardHeader>
               <CardContent>
-                <dl>
-                  <Row label="Category">{record.category_label}</Row>
-                  <Row label="Treated as">{FLOW_ROLE_LABELS[record.flow_role]}</Row>
-                  <Row label="Period">{formatPeriod(record.period_start, record.period_end)}</Row>
-                  <Row label={category?.amount_label ?? "Amount"}>{formatINR(record.amount)}</Row>
-                  {(category?.fields ?? []).map((field) => (
-                    <Row key={field.name} label={field.label}>
-                      {field.type === "evidence_ref" ? (
-                        record.linked_invoice ? (
-                          <Link to={`/evidence/${record.linked_invoice.id}`} className="text-emerald-800 hover:underline">
-                            {record.linked_invoice.title} ({formatINR(record.linked_invoice.amount)})
-                          </Link>
-                        ) : (
-                          "—"
-                        )
-                      ) : (
-                        displayValue(field, record.details[field.name])
-                      )}
-                    </Row>
-                  ))}
-                  {record.description && <Row label="Notes">{record.description}</Row>}
-                  <Row label="Submitted">{formatDateTime(record.submitted_at)}</Row>
-                  {record.status !== "PENDING" && (
-                    <Row label="Status changed">{formatDateTime(record.status_changed_at)}</Row>
+                <EvidenceDetailsList
+                  record={record}
+                  category={category}
+                  renderLink={(linkId, label) => (
+                    <Link to={`/evidence/${linkId}`} className="text-emerald-800 hover:underline">
+                      {label}
+                    </Link>
                   )}
-                  {record.resubmission_of_id && (
-                    <Row label="Resubmission of">
-                      <Link to={`/evidence/${record.resubmission_of_id}`} className="text-emerald-800 hover:underline">
-                        Original entry
-                      </Link>
-                    </Row>
-                  )}
-                </dl>
+                />
               </CardContent>
             </Card>
+
+            {record.review && <ReviewOutcomeCard review={record.review} />}
+
+            {record.can_resubmit && (
+              <Alert variant="warning">
+                <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                <div className="space-y-2">
+                  <p>
+                    You can submit a corrected version of this entry. The rejected entry stays in your history
+                    and the new one links back to it. Attach documents to the new entry again.
+                  </p>
+                  <Button size="sm" disabled={!hasConsent} onClick={() => navigate(`/evidence/${record.id}/resubmit`)}>
+                    Resubmit corrected entry
+                  </Button>
+                </div>
+              </Alert>
+            )}
 
             {category && (
               <Alert variant="info">

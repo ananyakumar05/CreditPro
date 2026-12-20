@@ -145,3 +145,7 @@ class AdminOverviewResponse(BaseModel):
     admin_count: int
     farmer_profiles: int
     startup_profiles: int
+    pending_reviews: int = 0
+    verified_evidence: int = 0
+    rejected_evidence: int = 0
+    borrowers_with_pending: int = 0

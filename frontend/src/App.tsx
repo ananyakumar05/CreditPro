@@ -1,7 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "@/context/AuthContext";
+import { AdminBorrowerDetailPage } from "@/features/admin/AdminBorrowerDetailPage";
+import { AdminBorrowersPage } from "@/features/admin/AdminBorrowersPage";
 import { AdminDashboardPage } from "@/features/admin/AdminDashboardPage";
+import { AdminEvidenceReviewPage } from "@/features/admin/AdminEvidenceReviewPage";
+import { AdminReviewQueuePage } from "@/features/admin/AdminReviewQueuePage";
 import { ConsentCapturePage } from "@/features/auth/ConsentCapturePage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
@@ -63,10 +67,15 @@ export function App() {
             <Route path="/evidence/new" element={<EvidenceFormPage />} />
             <Route path="/evidence/:id" element={<EvidenceDetailPage />} />
             <Route path="/evidence/:id/edit" element={<EvidenceFormPage />} />
+            <Route path="/evidence/:id/resubmit" element={<EvidenceFormPage mode="resubmit" />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/reviews" element={<AdminReviewQueuePage />} />
+            <Route path="/admin/borrowers" element={<AdminBorrowersPage />} />
+            <Route path="/admin/borrowers/:profileId" element={<AdminBorrowerDetailPage />} />
+            <Route path="/admin/evidence/:id" element={<AdminEvidenceReviewPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/login" replace />} />

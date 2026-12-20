@@ -30,7 +30,7 @@ import type {
   ConsentRecordResponse,
   ConsentType,
 } from "@/types/api";
-import { formatLabel } from "@/utils/indiaRegions";
+import { formatProfileValue, profileFieldLabel } from "@/utils/profileLabels";
 
 export function BorrowerDashboardPage() {
   const navigate = useNavigate();
@@ -211,12 +211,10 @@ export function BorrowerDashboardPage() {
                               className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
                             >
                               <span className="text-slate-600">
-                                {formatLabel(key)}
+                                {profileFieldLabel(key)}
                               </span>
                               <span className="font-medium text-slate-900">
-                                {Array.isArray(value)
-                                  ? value.join(", ")
-                                  : formatLabel(String(value))}
+                                {formatProfileValue(key, value)}
                               </span>
                             </div>
                           ),

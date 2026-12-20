@@ -22,8 +22,14 @@ from app.modules.auth.models import RoleName, User
 from app.modules.borrowers.models import BorrowerProfile
 from app.modules.evidence.categories import CategoryDefinition, get_category
 from app.modules.evidence.models import EvidenceDocument, EvidenceRecord, EvidenceStatus
+from app.modules.verification.models import (
+    REJECTION_REASON_LABELS,
+    EvidenceReview,
+    RejectionReason,
+)
 from app.modules.evidence.schemas import (
     DocumentResponse,
+    ReviewOutcome,
     EvidenceCreateRequest,
     EvidenceResponse,
     EvidenceUpdateRequest,
@@ -340,6 +346,76 @@ def _invoice_payments(db: Session, record: EvidenceRecord) -> InvoicePaymentSumm
     )
 
 
+def review_outcome(review: EvidenceReview) -> ReviewOutcome:
+    label = None
+    if review.reason_code:
+        try:
+            label = REJECTION_REASON_LABELS[RejectionReason(review.reason_code)]
+        except ValueError:
+            label = review.reason_code
+    return ReviewOutcome(
+        decision=review.decision,
+        reason_code=review.reason_code,
+        reason_label=label,
+        note=review.note,
+        evidence_basis=review.evidence_basis,
+        decided_at=review.decided_at,
+    )
+
+
+def resubmit_evidence(
+    db: Session,
+    profile: BorrowerProfile,
+    user: User,
+    original: EvidenceRecord,
+    payload: EvidenceUpdateRequest,
+) -> EvidenceRecord:
+    """Create a corrected PENDING entry from a REJECTED one, keeping a link to it."""
+    if original.status != EvidenceStatus.REJECTED.value:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only rejected entries can be resubmitted.",
+        )
+    db.execute(
+        select(EvidenceRecord.id).where(EvidenceRecord.id == original.id).with_for_update()
+    )
+    if db.scalar(select(EvidenceRecord.id).where(EvidenceRecord.resubmission_of_id == original.id)):
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This entry has already been resubmitted.",
+        )
+    definition = resolve_category_for_profile(original.category, profile)
+    details = validate_payload(db, profile, definition, payload)
+    record = EvidenceRecord(
+        id=uuid.uuid4(),
+        borrower_profile_id=profile.id,
+        submitted_by_user_id=user.id,
+        category=definition.code,
+        details_schema_version=definition.details_version,
+        title=payload.title,
+        description=payload.description,
+        period_start=payload.period_start,
+        period_end=payload.period_end,
+        amount=payload.amount,
+        flow_role=definition.flow_role.value,
+        details=details,
+        status=EvidenceStatus.PENDING.value,
+        resubmission_of_id=original.id,
+    )
+    db.add(record)
+    _audit(
+        db,
+        action=AuditAction.EVIDENCE_RESUBMITTED,
+        record=record,
+        user=user,
+        details={"category": definition.code, "resubmission_of": str(original.id)},
+    )
+    db.commit()
+    db.refresh(record)
+    return record
+
+
 def document_counts(db: Session, evidence_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
     """Document count per evidence entry, in one query (avoids N+1 in lists)."""
     if not evidence_ids:
@@ -409,8 +485,17 @@ def to_response(
         can_edit=is_pending,
         can_withdraw=is_pending,
     )
+    if record.status == EvidenceStatus.REJECTED.value:
+        response.resubmitted_as_id = db.scalar(
+            select(EvidenceRecord.id).where(EvidenceRecord.resubmission_of_id == record.id)
+        )
+        response.can_resubmit = response.resubmitted_as_id is None
     if documents is not None:
         response.documents = [document_response(d) for d in documents]
+    if include_links and record.status in (EvidenceStatus.VERIFIED.value, EvidenceStatus.REJECTED.value):
+        review = db.scalar(select(EvidenceReview).where(EvidenceReview.evidence_id == record.id))
+        if review is not None:
+            response.review = review_outcome(review)
     if include_links:
         invoice_id = record.details.get("invoice_evidence_id")
         if record.category == "CUSTOMER_PAYMENT" and invoice_id:

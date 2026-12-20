@@ -141,6 +141,10 @@ export interface AdminOverviewResponse {
   admin_count: number;
   farmer_profiles: number;
   startup_profiles: number;
+  pending_reviews: number;
+  verified_evidence: number;
+  rejected_evidence: number;
+  borrowers_with_pending: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -216,6 +220,15 @@ export interface DocumentResponse {
   possible_duplicate: boolean;
 }
 
+export interface ReviewOutcome {
+  decision: "VERIFIED" | "REJECTED";
+  reason_code: string | null;
+  reason_label: string | null;
+  note: string | null;
+  evidence_basis: EvidenceBasis;
+  decided_at: string;
+}
+
 export interface EvidenceResponse {
   id: string;
   borrower_profile_id: string;
@@ -239,6 +252,9 @@ export interface EvidenceResponse {
   updated_at: string;
   can_edit: boolean;
   can_withdraw: boolean;
+  can_resubmit: boolean;
+  resubmitted_as_id: string | null;
+  review?: ReviewOutcome | null;
   linked_invoice?: LinkedEvidenceSummary | null;
   invoice_payments?: InvoicePaymentSummary | null;
   documents?: DocumentResponse[] | null;
@@ -255,4 +271,98 @@ export interface EvidencePayload {
 
 export interface EvidenceCreatePayload extends EvidencePayload {
   category: string;
+}
+
+// ---------------------------------------------------------------------------
+// Verification and administration (module M4)
+// ---------------------------------------------------------------------------
+
+export interface BorrowerSummary {
+  profile_id: string;
+  user_id: string;
+  entity_name: string;
+  segment: "FARMER" | "STARTUP";
+  state: string | null;
+  district: string | null;
+  full_name: string;
+  email: string;
+  is_synthetic: boolean;
+  consent_active: boolean;
+}
+
+export interface StatusCounts {
+  PENDING: number;
+  VERIFIED: number;
+  REJECTED: number;
+  WITHDRAWN: number;
+}
+
+export interface AdminReviewInfo extends ReviewOutcome {
+  reviewer_email: string | null;
+}
+
+export interface AdminEvidenceResponse {
+  evidence: EvidenceResponse;
+  borrower: BorrowerSummary;
+  review: AdminReviewInfo | null;
+  review_paused: boolean;
+  original_entry: LinkedEvidenceSummary | null;
+  original_review: AdminReviewInfo | null;
+}
+
+export interface QueueItem {
+  evidence_id: string;
+  title: string;
+  category: string;
+  category_label: string;
+  flow_role: FlowRole;
+  amount: string | null;
+  period_start: string;
+  period_end: string;
+  submitted_at: string;
+  document_count: number;
+  evidence_basis: EvidenceBasis;
+  is_resubmission: boolean;
+  borrower: BorrowerSummary;
+  review_paused: boolean;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface BorrowerListItem {
+  borrower: BorrowerSummary;
+  counts: StatusCounts;
+  last_submitted_at: string | null;
+}
+
+export interface BorrowerDetail {
+  borrower: BorrowerSummary;
+  profile: BorrowerProfileResponse;
+  consents: ConsentRecordResponse[];
+  counts: StatusCounts;
+  account_created_at: string;
+}
+
+export interface RejectionReasonOption {
+  code: string;
+  label: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  occurred_at: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  actor_user_id: string | null;
+  actor_role: string;
+  actor_email: string | null;
+  subject_user_id: string | null;
+  subject_email: string | null;
+  details: Record<string, unknown>;
 }

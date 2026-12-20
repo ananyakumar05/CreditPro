@@ -20,6 +20,7 @@ from app.modules.auth.schemas import (
 )
 from app.modules.auth.seed import seed_roles
 from app.modules.borrowers.models import BorrowerProfile, BorrowerSegment
+from app.modules.evidence.models import EvidenceRecord, EvidenceStatus
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 
@@ -67,7 +68,22 @@ def get_admin_overview(
         or 0
     )
 
+    def _evidence_count(status_value: str) -> int:
+        return db.scalar(
+            select(func.count(EvidenceRecord.id)).where(EvidenceRecord.status == status_value)
+        ) or 0
+
+    borrowers_with_pending = db.scalar(
+        select(func.count(func.distinct(EvidenceRecord.borrower_profile_id))).where(
+            EvidenceRecord.status == EvidenceStatus.PENDING.value
+        )
+    ) or 0
+
     return AdminOverviewResponse(
+        pending_reviews=_evidence_count(EvidenceStatus.PENDING.value),
+        verified_evidence=_evidence_count(EvidenceStatus.VERIFIED.value),
+        rejected_evidence=_evidence_count(EvidenceStatus.REJECTED.value),
+        borrowers_with_pending=borrowers_with_pending,
         total_users=total_users,
         active_users=active_users,
         borrower_count=borrower_count,

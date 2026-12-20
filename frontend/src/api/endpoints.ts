@@ -1,5 +1,12 @@
 import { apiRequest } from "@/api/client";
 import type {
+  AdminEvidenceResponse,
+  AuditLogEntry,
+  BorrowerDetail,
+  BorrowerListItem,
+  Page,
+  QueueItem,
+  RejectionReasonOption,
   AdminOverviewResponse,
   AuthSessionResponse,
   BorrowerProfileResponse,
@@ -129,6 +136,12 @@ export const evidenceApi = {
       method: "POST",
     }),
 
+  resubmit: (id: string, payload: EvidencePayload) =>
+    apiRequest<EvidenceResponse>(`/api/v1/evidence/${id}/resubmit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   uploadDocument: (evidenceId: string, file: File) => {
     const body = new FormData();
     body.append("file", file);
@@ -146,4 +159,57 @@ export const evidenceApi = {
   /** Same-origin download URL; the browser sends the HttpOnly session cookie. */
   documentDownloadUrl: (evidenceId: string, documentId: string) =>
     `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1/evidence/${evidenceId}/documents/${documentId}/download`,
+};
+
+function query(params: Record<string, string | number | boolean | undefined | null>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+export const verificationApi = {
+  reviewQueue: (filters: { segment?: string; category?: string; limit?: number; offset?: number } = {}) =>
+    apiRequest<Page<QueueItem>>(`/api/v1/admin/review-queue${query(filters)}`),
+
+  borrowers: (filters: {
+    search?: string;
+    segment?: string;
+    has_pending?: boolean;
+    limit?: number;
+    offset?: number;
+  } = {}) => apiRequest<Page<BorrowerListItem>>(`/api/v1/admin/borrowers${query(filters)}`),
+
+  borrower: (profileId: string) =>
+    apiRequest<BorrowerDetail>(`/api/v1/admin/borrowers/${profileId}`),
+
+  borrowerEvidence: (profileId: string) =>
+    apiRequest<EvidenceResponse[]>(`/api/v1/admin/borrowers/${profileId}/evidence`),
+
+  categories: () => apiRequest<CategorySpec[]>("/api/v1/admin/evidence-categories"),
+
+  rejectionReasons: () =>
+    apiRequest<RejectionReasonOption[]>("/api/v1/admin/rejection-reasons"),
+
+  evidence: (id: string) => apiRequest<AdminEvidenceResponse>(`/api/v1/admin/evidence/${id}`),
+
+  verify: (id: string, note: string | null) =>
+    apiRequest<AdminEvidenceResponse>(`/api/v1/admin/evidence/${id}/verify`, {
+      method: "POST",
+      body: JSON.stringify({ note }),
+    }),
+
+  reject: (id: string, reasonCode: string, note: string) =>
+    apiRequest<AdminEvidenceResponse>(`/api/v1/admin/evidence/${id}/reject`, {
+      method: "POST",
+      body: JSON.stringify({ reason_code: reasonCode, note }),
+    }),
+
+  documentDownloadUrl: (evidenceId: string, documentId: string) =>
+    `${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1/admin/evidence/${evidenceId}/documents/${documentId}/download`,
+
+  auditLogs: (filters: { subject_user_id?: string; action?: string; limit?: number; offset?: number } = {}) =>
+    apiRequest<Page<AuditLogEntry>>(`/api/v1/admin/audit-logs${query(filters)}`),
 };

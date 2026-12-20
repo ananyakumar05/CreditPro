@@ -95,6 +95,17 @@ class DocumentResponse(BaseModel):
     possible_duplicate: bool = False
 
 
+class ReviewOutcome(BaseModel):
+    """The administrator's decision as shown to the borrower (reviewer identity not shown)."""
+
+    decision: Literal["VERIFIED", "REJECTED"]
+    reason_code: str | None
+    reason_label: str | None
+    note: str | None
+    evidence_basis: Literal["SELF_DECLARED", "DOCUMENT_SUPPORTED"]
+    decided_at: datetime
+
+
 class EvidenceResponse(BaseModel):
     id: uuid.UUID
     borrower_profile_id: uuid.UUID
@@ -118,6 +129,9 @@ class EvidenceResponse(BaseModel):
     updated_at: datetime
     can_edit: bool
     can_withdraw: bool
+    can_resubmit: bool = False
+    resubmitted_as_id: uuid.UUID | None = None
+    review: ReviewOutcome | None = None
     linked_invoice: LinkedEvidenceSummary | None = None
     invoice_payments: InvoicePaymentSummary | None = None
     documents: list[DocumentResponse] | None = None

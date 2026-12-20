@@ -4,6 +4,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.auth.models import ConsentRecord, Role, User
 from app.modules.borrowers.models import BorrowerProfile
 from app.modules.evidence.models import EvidenceDocument, EvidenceRecord
+from app.modules.verification.models import EvidenceReview
 
 __all__ = [
     "Role",
@@ -13,4 +14,5 @@ __all__ = [
     "AuditLog",
     "EvidenceRecord",
     "EvidenceDocument",
+    "EvidenceReview",
 ]

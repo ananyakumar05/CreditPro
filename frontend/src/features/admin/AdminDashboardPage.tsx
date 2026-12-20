@@ -7,6 +7,8 @@ import {
   Users,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
+
 import { ApiError } from "@/api/client";
 import { adminApi } from "@/api/endpoints";
 import { AppShell } from "@/components/layout/AppShell";
@@ -92,7 +94,7 @@ export function AdminDashboardPage() {
   return (
     <AppShell
       title="Administrator Console"
-      subtitle="Role-protected platform oversight, authorized administrator provisioning, and upcoming verification workspace."
+      subtitle="Platform oversight, evidence verification and administrator provisioning."
     >
       <div className="space-y-6">
         {error && (
@@ -298,21 +300,41 @@ export function AdminDashboardPage() {
           </Card>
         </div>
 
-        {/* Upcoming Verification Queue Placeholder */}
-        <Card className="border-dashed border-slate-300 bg-white/70">
+        <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-base">
-                <ClipboardCheck className="h-4 w-4 text-slate-600" />
-                Evidence Verification Queue
+                <ClipboardCheck className="h-4 w-4 text-emerald-800" />
+                Evidence verification
               </CardTitle>
-              <Badge variant="secondary">Upcoming Phase</Badge>
+              <div className="flex gap-2">
+                <Button asChild size="sm">
+                  <Link to="/admin/reviews">Open review queue</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link to="/admin/borrowers">Browse borrowers</Link>
+                </Button>
+              </div>
             </div>
             <CardDescription>
-              Authenticated review of borrower financial records and private
-              evidence documents will appear here in the verification phase.
+              Review borrower evidence and supporting documents. Decisions are final and audited.
             </CardDescription>
           </CardHeader>
+          <CardContent className="grid gap-3 sm:grid-cols-4">
+            {[
+              { label: "Pending review", value: overview?.pending_reviews },
+              { label: "Borrowers waiting", value: overview?.borrowers_with_pending },
+              { label: "Verified entries", value: overview?.verified_evidence },
+              { label: "Rejected entries", value: overview?.rejected_evidence },
+            ].map((kpi) => (
+              <div key={kpi.label} className="rounded-lg border border-slate-200 p-3">
+                <p className="text-xs text-slate-500">{kpi.label}</p>
+                <p className="text-2xl font-semibold tabular-nums text-slate-900">
+                  {isLoading ? "—" : (kpi.value ?? 0)}
+                </p>
+              </div>
+            ))}
+          </CardContent>
         </Card>
       </div>
     </AppShell>

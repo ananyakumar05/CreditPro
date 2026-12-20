@@ -20,6 +20,20 @@ export function AppShell({
   const { session, logout } = useAuth();
   const navigate = useNavigate();
 
+  const navItems =
+    session?.user.role === "ADMIN"
+      ? [
+          { to: "/admin", label: "Overview" },
+          { to: "/admin/reviews", label: "Review queue" },
+          { to: "/admin/borrowers", label: "Borrowers" },
+        ]
+      : session?.user.role === "BORROWER" && session.onboarding.has_borrower_profile
+        ? [
+            { to: "/dashboard", label: "Dashboard" },
+            { to: "/evidence", label: "Evidence" },
+          ]
+        : [];
+
   async function handleLogout() {
     await logout();
     navigate("/login", { replace: true });
@@ -54,16 +68,13 @@ export function AppShell({
             </div>
           </div>
 
-          {session?.user.role === "BORROWER" && session.onboarding.has_borrower_profile && (
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Borrower navigation">
-              {[
-                { to: "/dashboard", label: "Dashboard" },
-                { to: "/evidence", label: "Evidence" },
-              ].map((item) => (
+          {navItems.length > 0 && (
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+              {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === "/dashboard"}
+                  end={item.to === "/dashboard" || item.to === "/admin"}
                   className={({ isActive }) =>
                     `rounded-md px-3 py-1.5 text-sm font-medium ${
                       isActive

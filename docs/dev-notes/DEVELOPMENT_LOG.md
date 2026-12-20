@@ -255,3 +255,60 @@ recorded in plan section 12.
 - Keys live in the local `.env` (no KMS).
 - The upload size is enforced after the multipart body is parsed (a declared Content-Length is also checked).
   Very large uploads are still received before being rejected.
+
+**M3 commit:** `c0e6827` (pushed to GitHub).
+
+## 2026-12-20: M4 (verification workflow and admin screens)
+
+**Ownership:** at the team's request ("finish all the work"), M4 and the remaining modules (M5–M7) are built in
+Developer A's session under Developer A's name. The plan's ownership table and its section 12 note record this.
+
+**Changes (branch `feat/m4-verification`, migration `d6a7074ccf50`):**
+- `evidence_reviews` table: one final decision per entry. Database checks enforce that a rejection has a reason
+  code and a non-blank note. The evidence basis and document count are frozen at decision time.
+- `verification` module:
+  - Review queue: pending only, oldest first, segment and category filters, paging. Entries are marked "review
+    paused" when the borrower has withdrawn consent.
+  - Borrower list (search, segment, pending filter), borrower detail (profile, consent history, status counts)
+    and the borrower's evidence.
+  - Admin evidence detail, including the original entry and its review for resubmissions.
+  - Verify (optional note) and reject (reason code plus explanation). The entry row is locked so two admins
+    can't decide at once. Decisions are final (409 afterwards) and refused while consent is withdrawn (403).
+  - The decision is audited without the free-text note.
+  - An `after_decision` hook runs inside the decision transaction (assessment snapshots attach to it in M5).
+- Admin overview: pending, verified and rejected counts, and how many borrowers are waiting.
+- Borrower side:
+  - The review outcome (reason label, explanation, date, basis) is shown without the reviewer's identity.
+  - `POST /evidence/{id}/resubmit` creates a new pending entry from a rejected one: same category, linked to
+    the original, allowed once, documents not copied. It is audited as `EVIDENCE_RESUBMITTED`.
+- Frontend:
+  - Admin navigation (Overview, Review queue, Borrowers) and pages `/admin/reviews`, `/admin/evidence/:id`
+    (details, document "Open", decision forms) and `/admin/borrowers`.
+  - `/admin/borrowers/:id` with tabs for profile and consent, evidence, and activity (audit trail).
+  - Borrower decision card and "Resubmit corrected entry"; `/evidence/:id/resubmit` prefilled, showing the
+    rejection reason.
+  - Shared detail components.
+  - Profile values now use the onboarding labels on the dashboard and the admin pages. This fixes the M0
+    cosmetic issue ("Fpo Cooperative" is now "FPO / Cooperative").
+
+**Verification:**
+- pytest: 59 passed. The 7 new tests cover:
+  - the queue: pending only, oldest first, filters, paging, overview counts
+  - verify and reject: reviews, final decisions, audit without the note, borrower outcome without the
+    reviewer, entries locked for edits and uploads
+  - reject requires a reason code and a note, and CSRF
+  - decisions paused when consent is withdrawn
+  - resubmission only from rejected, only once, linked both ways, shown to admins
+  - borrower list search, filters and detail; the all-categories endpoint
+  - admin routes refuse borrowers and anonymous users
+- Migration round trip on `creditpro_test` OK; `creditpro_dev` upgraded. tsc and build pass.
+- Browser (synthetic accounts):
+  - Admin overview counts; queue oldest first with basis badges.
+  - Verified the document-supported startup payment with a note; the decision card shows the basis and
+    the reviewer.
+  - Rejected the farmer's produce sale (Not enough detail to verify, plus an explanation).
+  - The farmer sees the reason and explanation and resubmits through the prefilled form. The new entry links
+    to the original; a synthetic receipt was attached.
+  - The queue shows the resubmission badge. The borrower list shows counts and the Synthetic badge.
+  - Borrower detail shows profile labels, consent history and the audit activity, including the admin
+    rejection.
