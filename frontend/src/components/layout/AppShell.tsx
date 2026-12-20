@@ -31,6 +31,8 @@ export function AppShell({
         ? [
             { to: "/dashboard", label: "Dashboard" },
             { to: "/evidence", label: "Evidence" },
+            { to: "/assessment", label: "Assessment" },
+            { to: "/profile", label: "Profile" },
           ]
         : [];
 

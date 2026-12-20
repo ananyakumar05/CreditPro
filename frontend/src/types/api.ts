@@ -366,3 +366,122 @@ export interface AuditLogEntry {
   subject_email: string | null;
   details: Record<string, unknown>;
 }
+
+// ---------------------------------------------------------------------------
+// Assessment and progress (module M5)
+// ---------------------------------------------------------------------------
+
+export interface ConfidenceComponent {
+  key: string;
+  label: string;
+  points: number;
+  max_points: number;
+  explanation: string;
+}
+
+export interface ProfileConfidence {
+  band: "LOW" | "MEDIUM" | "HIGH";
+  points: number;
+  max_points: number;
+  components: ConfidenceComponent[];
+  summary: string;
+}
+
+export interface PeriodAmount {
+  period: string;
+  inflow: string;
+  outflow: string;
+}
+
+export interface FinancialActivity {
+  status: "AVAILABLE" | "INSUFFICIENT_VERIFIED_EVIDENCE";
+  window_start: string;
+  window_end: string;
+  total_inflows: string | null;
+  operating_outflows: string;
+  obligations_paid: string;
+  repayments_paid: string;
+  total_outflows: string;
+  net_surplus: string | null;
+  regularity: {
+    label: "REGULAR" | "VARIABLE" | "IRREGULAR" | "INSUFFICIENT_DATA";
+    basis: "MONTHLY" | "SEASONAL";
+    explanation: string;
+    metrics: Record<string, unknown>;
+  };
+  monthly: PeriodAmount[];
+  seasonal: PeriodAmount[] | null;
+  obligations: { entries: number; months_observed: number; total_paid: string; caveat: string };
+  summary: string;
+}
+
+export interface RepaymentInfo {
+  status: "UNAVAILABLE" | "OBSERVED";
+  payments_recorded: number;
+  on_or_before_due: number;
+  after_due: number;
+  explanation: string;
+}
+
+export interface AssessmentResult {
+  as_of: string;
+  calculation_version: string;
+  rules_config_hash: string;
+  disclaimer: string;
+  profile_confidence: ProfileConfidence;
+  financial_activity: FinancialActivity;
+  repayment: RepaymentInfo;
+  explanations: { topic: string; text: string }[];
+  evidence_refs: { id: string; category: string; status: string; evidence_basis: string }[];
+}
+
+export interface SnapshotSummary {
+  id: string;
+  created_at: string;
+  calculation_version: string;
+  profile_confidence_band: "LOW" | "MEDIUM" | "HIGH";
+  profile_confidence_points: number;
+  financial_activity_status: string;
+  repayment_status: string;
+  trigger: string;
+}
+
+export interface SnapshotDetail extends SnapshotSummary {
+  result: AssessmentResult;
+}
+
+export interface AdminAssessmentView {
+  live: AssessmentResult | null;
+  live_unavailable_reason: string | null;
+  snapshots: SnapshotSummary[];
+}
+
+export interface GroupProgress {
+  group: string;
+  label: string;
+  verified: number;
+  pending: number;
+  covered: boolean;
+  fresh: boolean;
+  suggested_categories: string[];
+}
+
+export interface ProfileProgress {
+  profile_fields_filled: number;
+  profile_fields_total: number;
+  missing_profile_fields: string[];
+  counts: Record<string, number>;
+  groups: GroupProgress[];
+  profile_confidence_band: "LOW" | "MEDIUM" | "HIGH" | null;
+  next_steps: string[];
+  consent_active: boolean;
+}
+
+export interface BorrowerProfileUpdatePayload {
+  entity_name: string;
+  state: string;
+  district: string;
+  primary_activity: string;
+  years_active: number;
+  segment_details: Record<string, unknown>;
+}

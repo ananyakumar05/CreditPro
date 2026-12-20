@@ -31,6 +31,7 @@ class AuditAction(StrEnum):
     EVIDENCE_RESUBMITTED = "EVIDENCE_RESUBMITTED"
     EVIDENCE_VERIFIED = "EVIDENCE_VERIFIED"
     EVIDENCE_REJECTED = "EVIDENCE_REJECTED"
+    ASSESSMENT_SNAPSHOT_CREATED = "ASSESSMENT_SNAPSHOT_CREATED"
 
 
 class AuditEntityType(StrEnum):
@@ -39,6 +40,7 @@ class AuditEntityType(StrEnum):
     BORROWER_PROFILE = "borrower_profile"
     EVIDENCE_RECORD = "evidence_record"
     EVIDENCE_DOCUMENT = "evidence_document"
+    ASSESSMENT_SNAPSHOT = "assessment_snapshot"
 
 
 class AuditLog(Base):

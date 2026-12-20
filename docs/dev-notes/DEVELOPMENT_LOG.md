@@ -312,3 +312,70 @@ Developer A's session under Developer A's name. The plan's ownership table and i
   - The queue shows the resubmission badge. The borrower list shows counts and the Synthetic badge.
   - Borrower detail shows profile labels, consent history and the audit activity, including the admin
     rejection.
+
+**M4 commit:** `530118a`.
+
+## 2026-12-20: M5 (rule-based assessment, snapshots, progress, profile editing)
+
+**Changes (branch `feat/m5-assessment`, migration `e2c7a4486b9e`):** the as-built rules are in
+`docs/assessment-spec.md`.
+- `assessment/rules_config.py`: versioned configuration (rules-v1.0). The window, bands, weights, default
+  seasons and per-category or per-segment freshness rules are hashed into every result.
+- `assessment/engine.py` (pure functions): Profile Confidence (6 components and a band), Financial Activity
+  (verified money in and out, surplus, regularity, monthly and seasonal series, obligations with the caveat)
+  and Repayment (`UNAVAILABLE` or descriptive).
+- `assessment_snapshots` table. A snapshot is written inside the verification-decision transaction (the M4
+  hook) only when the substantive result hash changes, and is audited as `ASSESSMENT_SNAPSHOT_CREATED` (actor
+  SYSTEM).
+- API:
+  - `GET /assessment/me` (requires consent)
+  - `/assessment/me/snapshots[/id]`
+  - `GET /borrowers/me/progress`
+  - admin `/admin/borrowers/{id}/assessment[/snapshots/{id}]` (returns live null with a reason while consent
+    is withdrawn)
+- Frontend:
+  - `/assessment`: disclaimer, separate Profile Confidence and Financial Activity cards, a component
+    breakdown, and a monthly or seasonal money in/out chart (validated default palette slots 1–2, hover
+    tooltip, legend, table view).
+  - Repayment and explanations cards; snapshot history.
+  - Dashboard progress card (areas, next steps) replacing the placeholder.
+  - `/profile` edit page (segment locked).
+  - Admin borrower "Assessment" tab.
+  - Navigation adds Assessment and Profile.
+
+**Decisions and calibration during the build:**
+- **Money out includes obligations and repayments** (each also reported separately), so the surplus is not
+  overstated. The plan counted only `CASH_OUTFLOW`.
+- **Freshness is scored over all 4 areas, not only covered ones.** During the browser check, a startup with a
+  single verified payment scored 58 (MEDIUM) because freshness gave full points; this rewarded sparse evidence.
+  After the change it scores 47. A regression test was added.
+- **Remaining calibration limitation (documented):** quality ratios can still lift a very thin profile into
+  MEDIUM. The thresholds are uncalibrated design assumptions and are flagged for guide feedback.
+- **Farmer regularity** matches verified farm income to completed crop cycles (within the cycle or 120 days
+  after). Crop failures are not counted against regularity.
+
+**Verification:**
+- pytest: 88 passed. 24 engine unit tests cover:
+  - a first-time borrower is unavailable or insufficient, not negative
+  - missing areas affect confidence only
+  - pending, rejected and withdrawn entries never change finances
+  - invoices and summaries are excluded from income
+  - harvest income counts as regular when it follows crop cycles, while the same pattern judged monthly is
+    irregular
+  - crop failure is excluded
+  - startup regularity labels, the half weight for self-declared entries, and band thresholds at 39/40/69/70
+  - repayment is descriptive; window proration; obligations and the caveat
+  - crop-cycle precedence over calendar seasons
+  - the two outputs stay separate; completeness; the freshness denominator
+
+  The 5 API tests cover snapshots (created on decisions, de-duplicated, stored and reproduced), consent
+  blocking with history kept, pending shown in progress but not in finances, and access control.
+- Migration round trip on `creditpro_test` OK; `creditpro_dev` upgraded. tsc and build pass.
+- Browser (synthetic accounts):
+  - Startup `/assessment`: the disclaimer, both cards, the breakdown and the December bar in the chart.
+  - Admin verified the startup's invoice: a snapshot was created and money in stayed ₹40,000 (the invoice was
+    not counted as income).
+  - The admin Assessment tab renders.
+  - Dashboard progress shows covered areas and next steps.
+  - Profile edit saved (years active 1 → 2, segment locked).
+  - Selecting a snapshot shows the saved result.

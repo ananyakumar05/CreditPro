@@ -1,5 +1,11 @@
 import { apiRequest } from "@/api/client";
 import type {
+  AdminAssessmentView,
+  AssessmentResult,
+  BorrowerProfileUpdatePayload,
+  ProfileProgress,
+  SnapshotDetail,
+  SnapshotSummary,
   AdminEvidenceResponse,
   AuditLogEntry,
   BorrowerDetail,
@@ -70,6 +76,14 @@ export const consentApi = {
 export const borrowerApi = {
   getMyProfile: () =>
     apiRequest<BorrowerProfileResponse>("/api/v1/borrowers/me"),
+
+  updateMyProfile: (payload: BorrowerProfileUpdatePayload) =>
+    apiRequest<BorrowerProfileResponse>("/api/v1/borrowers/me", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  getMyProgress: () => apiRequest<ProfileProgress>("/api/v1/borrowers/me/progress"),
 
   onboardFarmer: (payload: FarmerOnboardingPayload) =>
     apiRequest<BorrowerProfileResponse>("/api/v1/borrowers/onboarding/farmer", {
@@ -212,4 +226,14 @@ export const verificationApi = {
 
   auditLogs: (filters: { subject_user_id?: string; action?: string; limit?: number; offset?: number } = {}) =>
     apiRequest<Page<AuditLogEntry>>(`/api/v1/admin/audit-logs${query(filters)}`),
+};
+
+export const assessmentApi = {
+  mine: () => apiRequest<AssessmentResult>("/api/v1/assessment/me"),
+  mySnapshots: () => apiRequest<SnapshotSummary[]>("/api/v1/assessment/me/snapshots"),
+  mySnapshot: (id: string) => apiRequest<SnapshotDetail>(`/api/v1/assessment/me/snapshots/${id}`),
+  forBorrower: (profileId: string) =>
+    apiRequest<AdminAssessmentView>(`/api/v1/admin/borrowers/${profileId}/assessment`),
+  borrowerSnapshot: (profileId: string, id: string) =>
+    apiRequest<SnapshotDetail>(`/api/v1/admin/borrowers/${profileId}/assessment/snapshots/${id}`),
 };

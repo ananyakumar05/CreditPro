@@ -337,5 +337,9 @@ def decide(
 
 
 def after_decision(db: Session, *, profile: BorrowerProfile, review: EvidenceReview) -> None:
-    """Hook run inside the decision transaction (assessment snapshots attach here)."""
-    return None
+    """Runs inside the decision transaction: store an assessment snapshot if the result changed."""
+    from app.modules.assessment.service import record_snapshot_if_changed
+
+    record_snapshot_if_changed(
+        db, profile, trigger="VERIFICATION_DECISION", trigger_review_id=review.id
+    )

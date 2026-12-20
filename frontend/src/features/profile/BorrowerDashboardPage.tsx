@@ -9,7 +9,7 @@ import {
   Sprout,
 } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { ApiError } from "@/api/client";
 import { borrowerApi, consentApi } from "@/api/endpoints";
@@ -29,7 +29,9 @@ import type {
   BorrowerProfileResponse,
   ConsentRecordResponse,
   ConsentType,
+  ProfileProgress,
 } from "@/types/api";
+import { ProgressCard } from "@/components/assessment/ProgressCard";
 import { formatProfileValue, profileFieldLabel } from "@/utils/profileLabels";
 
 export function BorrowerDashboardPage() {
@@ -37,6 +39,7 @@ export function BorrowerDashboardPage() {
   const { session, refreshSession } = useAuth();
   const [profile, setProfile] = useState<BorrowerProfileResponse | null>(null);
   const [consents, setConsents] = useState<ConsentRecordResponse[]>([]);
+  const [progress, setProgress] = useState<ProfileProgress | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,12 +48,14 @@ export function BorrowerDashboardPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const [profileData, consentHistory] = await Promise.all([
+      const [profileData, consentHistory, progressData] = await Promise.all([
         borrowerApi.getMyProfile(),
         consentApi.getMyHistory(),
+        borrowerApi.getMyProgress(),
       ]);
       setProfile(profileData);
       setConsents(consentHistory);
+      setProgress(progressData);
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -74,7 +79,7 @@ export function BorrowerDashboardPage() {
     setError(null);
     try {
       await consentApi.revoke(consentId);
-      await Promise.all([loadData(), refreshSession()]);
+      await Promise.all([refreshSession(), loadData()]);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "Failed to withdraw consent.",
@@ -93,7 +98,7 @@ export function BorrowerDashboardPage() {
         policy_version: "v1.0",
         granted: true,
       });
-      await Promise.all([loadData(), refreshSession()]);
+      await Promise.all([refreshSession(), loadData()]);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "Failed to update consent.",
@@ -113,7 +118,7 @@ export function BorrowerDashboardPage() {
   return (
     <AppShell
       title="Borrower Workspace"
-      subtitle="Your onboarding profile, active consent controls, and upcoming evidence & assessment modules."
+      subtitle="Your profile, evidence progress, assessment and consent controls."
     >
       <div className="space-y-6">
         {error && (
@@ -163,9 +168,14 @@ export function BorrowerDashboardPage() {
                         </CardDescription>
                       </div>
                     </div>
-                    <Badge variant="default">
-                      {profile?.segment} ONBOARDED
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="default">
+                        {profile?.segment === "FARMER" ? "Farmer" : "Startup"}
+                      </Badge>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to="/profile">Edit profile</Link>
+                      </Button>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -382,21 +392,18 @@ export function BorrowerDashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-dashed border-slate-300 bg-white/70">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
+              {progress ? (
+                <ProgressCard progress={progress} />
+              ) : (
+                <Card>
+                  <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-base">
-                      <Gauge className="h-4 w-4 text-slate-600" />
-                      Rule-Based Assessment & Progress
+                      <Gauge className="h-4 w-4 text-emerald-800" />
+                      Profile progress
                     </CardTitle>
-                    <Badge variant="secondary">Upcoming Phase</Badge>
-                  </div>
-                  <CardDescription>
-                    Transparent profile confidence and financial capacity
-                    explanations will appear here once evidence is verified.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+                  </CardHeader>
+                </Card>
+              )}
             </div>
           </>
         )}

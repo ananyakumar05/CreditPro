@@ -1,6 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "@/context/AuthContext";
+import { AdminAssessmentPanel } from "@/components/assessment/AdminAssessmentPanel";
+import { AssessmentPage } from "@/features/assessment/AssessmentPage";
+import { ProfileEditPage } from "@/features/profile/ProfileEditPage";
 import { AdminBorrowerDetailPage } from "@/features/admin/AdminBorrowerDetailPage";
 import { AdminBorrowersPage } from "@/features/admin/AdminBorrowersPage";
 import { AdminDashboardPage } from "@/features/admin/AdminDashboardPage";
@@ -64,6 +67,8 @@ export function App() {
           >
             <Route path="/dashboard" element={<BorrowerDashboardPage />} />
             <Route path="/evidence" element={<EvidenceListPage />} />
+            <Route path="/assessment" element={<AssessmentPage />} />
+            <Route path="/profile" element={<ProfileEditPage />} />
             <Route path="/evidence/new" element={<EvidenceFormPage />} />
             <Route path="/evidence/:id" element={<EvidenceDetailPage />} />
             <Route path="/evidence/:id/edit" element={<EvidenceFormPage />} />
@@ -74,7 +79,14 @@ export function App() {
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/reviews" element={<AdminReviewQueuePage />} />
             <Route path="/admin/borrowers" element={<AdminBorrowersPage />} />
-            <Route path="/admin/borrowers/:profileId" element={<AdminBorrowerDetailPage />} />
+            <Route
+              path="/admin/borrowers/:profileId"
+              element={
+                <AdminBorrowerDetailPage
+                  assessmentPanel={(profileId) => <AdminAssessmentPanel profileId={profileId} />}
+                />
+              }
+            />
             <Route path="/admin/evidence/:id" element={<AdminEvidenceReviewPage />} />
           </Route>
 
