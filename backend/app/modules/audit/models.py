@@ -22,12 +22,16 @@ class AuditAction(StrEnum):
     CONSENT_REVOKED = "CONSENT_REVOKED"
     PROFILE_CREATED = "PROFILE_CREATED"
     PROFILE_UPDATED = "PROFILE_UPDATED"
+    EVIDENCE_SUBMITTED = "EVIDENCE_SUBMITTED"
+    EVIDENCE_UPDATED = "EVIDENCE_UPDATED"
+    EVIDENCE_WITHDRAWN = "EVIDENCE_WITHDRAWN"
 
 
 class AuditEntityType(StrEnum):
     USER = "user"
     CONSENT_RECORD = "consent_record"
     BORROWER_PROFILE = "borrower_profile"
+    EVIDENCE_RECORD = "evidence_record"
 
 
 class AuditLog(Base):

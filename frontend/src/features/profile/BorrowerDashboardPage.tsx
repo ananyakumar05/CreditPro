@@ -9,6 +9,8 @@ import {
   Sprout,
 } from "lucide-react";
 
+import { useNavigate } from "react-router-dom";
+
 import { ApiError } from "@/api/client";
 import { borrowerApi, consentApi } from "@/api/endpoints";
 import { AppShell } from "@/components/layout/AppShell";
@@ -31,6 +33,7 @@ import type {
 import { formatLabel } from "@/utils/indiaRegions";
 
 export function BorrowerDashboardPage() {
+  const navigate = useNavigate();
   const { session, refreshSession } = useAuth();
   const [profile, setProfile] = useState<BorrowerProfileResponse | null>(null);
   const [consents, setConsents] = useState<ConsentRecordResponse[]>([]);
@@ -354,20 +357,31 @@ export function BorrowerDashboardPage() {
 
             {/* Upcoming Phase Placeholders */}
             <div className="grid gap-5 md:grid-cols-2">
-              <Card className="border-dashed border-slate-300 bg-white/70">
+              <Card>
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <FileText className="h-4 w-4 text-slate-600" />
-                      Evidence Submission & Documents
-                    </CardTitle>
-                    <Badge variant="secondary">Upcoming Phase</Badge>
-                  </div>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <FileText className="h-4 w-4 text-emerald-800" />
+                    Evidence
+                  </CardTitle>
                   <CardDescription>
-                    Structured financial records and private supporting document
-                    uploads will be available in the next phase.
+                    Submit income, cost, activity and recurring-payment records
+                    for administrator review. Only verified evidence counts
+                    towards financial figures.
                   </CardDescription>
                 </CardHeader>
+                <CardContent className="flex flex-wrap gap-3">
+                  <Button size="sm" onClick={() => navigate("/evidence")}>
+                    View my evidence
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!activeCoreConsent}
+                    onClick={() => navigate("/evidence/new")}
+                  >
+                    Add evidence
+                  </Button>
+                </CardContent>
               </Card>
 
               <Card className="border-dashed border-slate-300 bg-white/70">

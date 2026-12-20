@@ -6,6 +6,11 @@ import type {
   ConsentPolicyItem,
   ConsentRecordResponse,
   ConsentType,
+  CategorySpec,
+  EvidenceCreatePayload,
+  EvidencePayload,
+  EvidenceResponse,
+  EvidenceStatus,
   FarmerOnboardingPayload,
   StartupOnboardingPayload,
   UserPublic,
@@ -88,5 +93,38 @@ export const adminApi = {
     apiRequest<UserPublic>("/api/v1/admin/admins", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+};
+
+export const evidenceApi = {
+  getCategories: () => apiRequest<CategorySpec[]>("/api/v1/evidence/categories"),
+
+  list: (filters: { status?: EvidenceStatus; category?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (filters.status) params.set("status", filters.status);
+    if (filters.category) params.set("category", filters.category);
+    const query = params.toString();
+    return apiRequest<EvidenceResponse[]>(
+      `/api/v1/evidence${query ? `?${query}` : ""}`,
+    );
+  },
+
+  get: (id: string) => apiRequest<EvidenceResponse>(`/api/v1/evidence/${id}`),
+
+  create: (payload: EvidenceCreatePayload) =>
+    apiRequest<EvidenceResponse>("/api/v1/evidence", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  update: (id: string, payload: EvidencePayload) =>
+    apiRequest<EvidenceResponse>(`/api/v1/evidence/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  withdraw: (id: string) =>
+    apiRequest<EvidenceResponse>(`/api/v1/evidence/${id}/withdraw`, {
+      method: "POST",
     }),
 };

@@ -5,6 +5,9 @@ import { AdminDashboardPage } from "@/features/admin/AdminDashboardPage";
 import { ConsentCapturePage } from "@/features/auth/ConsentCapturePage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
+import { EvidenceDetailPage } from "@/features/evidence/EvidenceDetailPage";
+import { EvidenceFormPage } from "@/features/evidence/EvidenceFormPage";
+import { EvidenceListPage } from "@/features/evidence/EvidenceListPage";
 import { BorrowerDashboardPage } from "@/features/profile/BorrowerDashboardPage";
 import { FarmerOnboardingPage } from "@/features/profile/FarmerOnboardingPage";
 import { SegmentSelectionPage } from "@/features/profile/SegmentSelectionPage";
@@ -56,6 +59,10 @@ export function App() {
             }
           >
             <Route path="/dashboard" element={<BorrowerDashboardPage />} />
+            <Route path="/evidence" element={<EvidenceListPage />} />
+            <Route path="/evidence/new" element={<EvidenceFormPage />} />
+            <Route path="/evidence/:id" element={<EvidenceDetailPage />} />
+            <Route path="/evidence/:id/edit" element={<EvidenceFormPage />} />
           </Route>
 
           <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

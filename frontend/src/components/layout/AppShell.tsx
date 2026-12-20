@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LogOut, ShieldCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,30 @@ export function AppShell({
               </p>
             </div>
           </div>
+
+          {session?.user.role === "BORROWER" && session.onboarding.has_borrower_profile && (
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Borrower navigation">
+              {[
+                { to: "/dashboard", label: "Dashboard" },
+                { to: "/evidence", label: "Evidence" },
+              ].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === "/dashboard"}
+                  className={({ isActive }) =>
+                    `rounded-md px-3 py-1.5 text-sm font-medium ${
+                      isActive
+                        ? "bg-emerald-50 text-emerald-900"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
 
           {session && (
             <div className="flex items-center gap-3">
@@ -118,7 +142,7 @@ export function AppShell({
             CreditPro is not a lender and does not approve loans or guarantee
             loan approval.
           </span>
-          <span>Phase 2 · Authentication, Consent & Onboarding</span>
+          <span>Pre-ML MVP · Rule-based, not a validated credit score</span>
         </div>
       </footer>
     </div>

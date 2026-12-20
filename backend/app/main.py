@@ -11,6 +11,7 @@ from app.modules.auth.admin_router import router as admin_router
 from app.modules.auth.consent_router import router as consent_router
 from app.modules.auth.router import router as auth_router
 from app.modules.borrowers.router import router as borrowers_router
+from app.modules.evidence.router import router as evidence_router
 
 
 def create_app() -> FastAPI:
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     application.include_router(auth_router)
     application.include_router(consent_router)
     application.include_router(borrowers_router)
+    application.include_router(evidence_router)
     application.include_router(admin_router)
     application.include_router(audit_router)
 

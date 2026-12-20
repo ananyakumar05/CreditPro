@@ -118,3 +118,74 @@ a generic formatter, e.g. "Fpo Cooperative", "Small 1 2 Ha", "3 10", "B2b". Use 
 
 **Limitation:** a DB owner or superuser can still TRUNCATE or drop the table. Production needs a separate
 non-owner application role.
+
+**M1 commit:** `192bc8f` (fast-forwarded into `main`).
+
+## 2026-12-20: M2 (evidence records and borrower evidence screens)
+
+**Changes (branch `feat/m2-evidence`, migration `3770ff763e4a`):**
+- Category registry `app/modules/evidence/categories.py` with 18 categories: farmer 6, startup 7, both 5. Each has
+  a versioned Pydantic details model, a flow role, a confidence group and an amount rule. Field specs for the
+  frontend forms are generated from the models.
+- `evidence_records` table. The category is plain text (no enum); the flow role and details version are frozen
+  at submission.
+- Service and API: categories, list (with filters), create, detail, edit (pending only), withdraw (pending
+  only). Each change is audited in the same transaction (`EVIDENCE_SUBMITTED`, `EVIDENCE_UPDATED` with field
+  names only, `EVIDENCE_WITHDRAWN`).
+- Invoice–payment linking (clarification 1): `CUSTOMER_PAYMENT.details.invoice_evidence_id` is validated on the
+  server (own `SALES_INVOICE`, pending or verified). The invoice detail shows linked payments and coverage
+  (none, part or full).
+- Frontend:
+  - Header navigation (Dashboard, Evidence).
+  - `/evidence` list with status and category filters.
+  - `/evidence/new`: grouped category picker, then a dynamic form.
+  - `/evidence/:id` detail with status and basis explanations.
+  - `/evidence/:id/edit`.
+  - Withdraw with confirmation.
+  - Consent-restriction banner.
+  - The dashboard Evidence card is now live, linking to the list and the form.
+  - The footer now says "Pre-ML MVP · Rule-based, not a validated credit score".
+
+**Decisions made while building:**
+- The category is fixed on edit; to change it, withdraw the entry and add a new one.
+- Withdraw is allowed without consent, because it reduces processing. Reading is allowed without consent.
+  Create and edit require consent.
+- Period rules:
+  - The start may not be in the future, and the start year must be 2000 or later.
+  - The end may not be in the future. The exception is crop cycles: an expected harvest date up to one year
+    ahead is allowed.
+  - One entry covers at most 12 months.
+- Amount: required and above 0 for most categories. It is optional for crop cycles and for GST and bank
+  statement summaries (these are never summed).
+- Invoice coverage counts linked pending and verified payments. It is display only, and is labelled as such.
+- In the list response, `linked_invoice` and `invoice_payments` are filled only on the detail endpoint, to avoid
+  N+1 queries.
+- `evidence_basis` is computed from the document count, which is 0 until M3, so every entry is currently
+  self-declared.
+
+**Verification:**
+- pytest: 41 passed. The 11 new tests cover:
+  - categories by segment, including the field specs
+  - create with its audit row
+  - details, category and amount validation
+  - period rules, including a crop cycle with a future end
+  - list filters and ordering
+  - edit and withdraw only while pending, with VERIFIED and REJECTED locked
+  - another borrower's entries return 404
+  - role, profile, CSRF and authentication requirements
+  - consent restrictions
+  - invoice linking and coverage, plus rejected links
+  - summary categories with no amount
+- Migration round trip on `creditpro_test` OK; `creditpro_dev` upgraded. tsc and build pass.
+- Browser (synthetic accounts):
+  - Farmer: added a produce sale through the dynamic form; the detail page shows option labels and ₹ formatting.
+  - Edit: the browser blocks an end date before the start; the server's "at most 12 months" message is shown in
+    the form; a valid edit saved.
+  - A crop cycle with a future expected harvest saved, then was withdrawn (with confirmation). It is locked
+    afterwards with no edit button.
+  - The list shows both entries; the status filter works.
+  - Startup: an invoice of ₹1,00,000, then a ₹40,000 payment linked through the dropdown. The invoice shows
+    "Partly paid", and the payment shows the linked invoice.
+  - With core consent withdrawn, the banner is shown and "Add evidence" is disabled. Consent was then restored.
+- Fixed during the browser check: long flow-role badges squashed the category card titles (short labels now),
+  and badges wrapped in narrow table cells (`whitespace-nowrap`).

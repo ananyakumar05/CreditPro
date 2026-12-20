@@ -3,6 +3,7 @@
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import ConsentRecord, Role, User
 from app.modules.borrowers.models import BorrowerProfile
+from app.modules.evidence.models import EvidenceRecord
 
 __all__ = [
     "Role",
@@ -10,4 +11,5 @@ __all__ = [
     "ConsentRecord",
     "BorrowerProfile",
     "AuditLog",
+    "EvidenceRecord",
 ]

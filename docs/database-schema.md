@@ -1,6 +1,6 @@
 # Database Schema & Migration Plan
 
-> **Status:** Core tables (`roles`, `users`, `consent_records`, `borrower_profiles`) and the append-only `audit_logs` table are implemented via Alembic revisions `46e20a78a24a`, `6c2b04635f48` and `6c8c77d1a52e`. Evidence, document, review and assessment tables are planned (see `docs/dev-notes/01-implementation-plan.md`).
+> **Status:** Core tables (`roles`, `users`, `consent_records`, `borrower_profiles`) the append-only `audit_logs` table and `evidence_records` are implemented via Alembic revisions `46e20a78a24a`, `6c2b04635f48`, `6c8c77d1a52e` and `3770ff763e4a`. Document, review and assessment tables are planned (see `docs/dev-notes/01-implementation-plan.md`).
 
 ## 1. Migration & Seeding Workflow
 
@@ -65,9 +65,21 @@
 - Audit rows are added in the **same transaction** as the action they record.
 - **Limitation:** `TRUNCATE` and table owners/superusers can still remove rows; production would need a separate, non-owner application database role.
 
+### `evidence_records` (`app/modules/evidence/models.py`, revision `3770ff763e4a`)
+- `id` (`UUID`, PK); `borrower_profile_id` (FK → `borrower_profiles.id` `ON DELETE CASCADE`, indexed); `submitted_by_user_id` (FK → `users.id` `ON DELETE CASCADE`)
+- `category` (`VARCHAR(60)`) — code from the category registry `app/modules/evidence/categories.py`; deliberately **not** a DB enum so new categories/segments need no migration
+- `details_schema_version` (`SMALLINT`) and `flow_role` (`VARCHAR(20)`, `CHECK IN (CASH_INFLOW, CASH_OUTFLOW, OBLIGATION, REPAYMENT, ACTIVITY, SUMMARY)`) — copied from the registry at submission so later registry changes never reinterpret old records
+- `title` (`VARCHAR(200)`), `description` (`TEXT`, nullable)
+- `period_start`, `period_end` (`DATE`, `CHECK (period_end >= period_start)`)
+- `amount` (`NUMERIC(14,2)`, nullable, `CHECK (amount IS NULL OR amount >= 0)`), `currency` (`CHAR(3)` default `INR`)
+- `details` (`JSONB`) — category-specific fields, validated by the category's Pydantic model in the application layer
+- `status` (`VARCHAR(20)`, `CHECK IN (PENDING, VERIFIED, REJECTED, WITHDRAWN)`, default `PENDING`)
+- `resubmission_of_id` (self-FK `ON DELETE SET NULL`, `UNIQUE`, nullable) — links a resubmission to the rejected original (used from M4)
+- `submitted_at`, `status_changed_at`, `created_at`, `updated_at` (`TIMESTAMPTZ`)
+- Indexes: `(borrower_profile_id, status)`, `(status, submitted_at)` for the review queue, `(borrower_profile_id, category, period_end)`
+
 ## 3. Planned Future Tables (Not Yet Implemented)
 
-1. **`evidence_records`** — Submitted financial evidence entries and verification state.
 2. **`evidence_documents`** — Metadata and private storage paths inside `backend/private_uploads/`.
 3. **`verification_reviews`** — Administrator review decisions and notes.
 4. **`assessments`** — Rule-based snapshots separating profile confidence from financial assessment.

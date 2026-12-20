@@ -26,6 +26,15 @@
 - `POST /api/v1/borrowers/onboarding/startup` — Creates `STARTUP` profile (requires `BORROWER` role + active `CORE_PLATFORM_PROCESSING` consent + CSRF)
 - `PUT /api/v1/borrowers/me` — Updates borrower profile within existing segment (`BORROWER` role + CSRF)
 
+### Evidence (`/api/v1/evidence`, `BORROWER` role, own records only)
+- `GET /api/v1/evidence/categories` — Categories for the borrower's segment with flow role, explanation and generated form-field specs
+- `GET /api/v1/evidence?status=&category=` — Own evidence, newest first (readable without active consent)
+- `POST /api/v1/evidence` — Submit an entry; starts `PENDING` (active core consent + CSRF); audited `EVIDENCE_SUBMITTED`
+- `GET /api/v1/evidence/{id}` — Detail, incl. linked invoice (payments) or linked-payment coverage (invoices)
+- `PUT /api/v1/evidence/{id}` — Edit a `PENDING` entry; category is fixed (active core consent + CSRF); audited with changed field names
+- `POST /api/v1/evidence/{id}/withdraw` — Withdraw a `PENDING` entry (CSRF; allowed without consent because it reduces processing)
+- Another borrower's entry returns **404**; non-pending edits/withdrawals return **409**; validation errors return **422** with field-level messages; no profile yet returns **409**.
+
 ### Administrator (`/api/v1/admin`)
 - `GET /api/v1/admin/overview` — Aggregate account/profile counts (`ADMIN` role)
 - `GET /api/v1/admin/users` — Lists accounts without exposing password hashes (`ADMIN` role)
@@ -36,6 +45,6 @@ User summaries (`/auth/me`, `/admin/users`) include `is_synthetic`.
 
 ## 2. Planned Future API Domains
 
-- `/api/v1/evidence/*` — Evidence submission, listing, and authenticated/authorized private file download endpoints
+- `/api/v1/evidence/{id}/documents*` — Private encrypted document upload/download (M3)
 - `/api/v1/verification/*` — Administrator verification queue and review actions
 - `/api/v1/assessment/*` — Rule-based profile assessment generation and explanations
