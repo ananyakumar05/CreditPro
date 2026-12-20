@@ -1,6 +1,6 @@
 # API Overview
 
-> **Status:** Phase 2 implemented (`health`, `auth`, `consent`, `borrowers` onboarding, and `admin` baseline endpoints). Evidence, verification, and assessment endpoints remain planned for later phases.
+> **Status:** `health`, `auth`, `consent`, `borrowers` onboarding, `admin` baseline and admin audit-log endpoints implemented. Evidence, verification, and assessment endpoints remain planned for later phases.
 
 ## 1. Implemented Endpoints
 
@@ -29,7 +29,10 @@
 ### Administrator (`/api/v1/admin`)
 - `GET /api/v1/admin/overview` — Aggregate account/profile counts (`ADMIN` role)
 - `GET /api/v1/admin/users` — Lists accounts without exposing password hashes (`ADMIN` role)
-- `POST /api/v1/admin/admins` — Provisions another `ADMIN` account (`ADMIN` role + CSRF)
+- `POST /api/v1/admin/admins` — Provisions another `ADMIN` account (`ADMIN` role + CSRF); audited as `ADMIN_CREATED`
+- `GET /api/v1/admin/audit-logs?subject_user_id=&action=&limit=&offset=` — Read-only, newest-first audit trail with actor/subject emails (`ADMIN` role; `limit` 1–200, default 50)
+
+User summaries (`/auth/me`, `/admin/users`) include `is_synthetic`.
 
 ## 2. Planned Future API Domains
 

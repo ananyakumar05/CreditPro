@@ -85,3 +85,36 @@ a generic formatter, e.g. "Fpo Cooperative", "Small 1 2 Ha", "3 10", "B2b". Use 
 - The desktop preview launcher cannot read `~/Downloads` (macOS privacy permission), so dev servers were run from
   the shell.
 - Synthetic local test credentials are kept in the git-ignored `backend/.demo-credentials`.
+
+**M0 commit:** `e5ed45c` (fast-forwarded into `main`).
+
+## 2026-12-20: M1 (audit log + synthetic flag)
+
+**Changes (branch `feat/m1-audit`, migration `6c8c77d1a52e`):**
+- `audit_logs` table with an append-only trigger (UPDATE/DELETE raise). Actor and subject IDs are not FKs, so
+  audit history survives account deletion and never blocks it.
+- `users.is_synthetic` (default false). It is exposed in user summaries and shown as a "Synthetic" badge in the
+  admin accounts table. The four `m0.*@example.com` dev test accounts were flagged in `creditpro_dev`.
+- `app/modules/audit/service.py: record_audit_event` adds a row to the caller's session without committing.
+  It is called before each action's own commit, so the action and its audit row are atomic. Sensitive detail
+  keys are rejected.
+- Wired into: registration (`USER_REGISTERED`), admin API and CLI bootstrap (`ADMIN_CREATED`; the CLI is
+  recorded as `SYSTEM`), consent grant, decline and revoke, and profile create and update. Updates record
+  changed field *names* only; no-op updates and repeated grants of an already active consent are not audited.
+- `GET /api/v1/admin/audit-logs` (admin only): filters, pagination, newest first, actor and subject emails.
+  The audit viewer UI is deferred to the M4 borrower-detail "Activity" tab (Should).
+
+**Decision:** audit actions are a code enum. New modules (evidence, documents, reviews, snapshots) add theirs.
+
+**Verification:**
+- pytest: 30 passed. The 8 new tests cover each audited action, details without sensitive values, the trigger
+  rejecting UPDATE/DELETE, atomicity (a failing audit write rolls back the consent change), sensitive-key
+  rejection, endpoint RBAC, filters, pagination and validation, and the synthetic default.
+- Migration round trip on `creditpro_test` OK; `creditpro_dev` upgraded to `6c8c77d1a52e`.
+- tsc and build pass.
+- Browser: a synthetic startup borrower withdrew optional sharing in the UI. The borrower gets 403 on the audit
+  endpoint. The admin sees a `CONSENT_REVOKED` row with correct actor and subject, role BORROWER, and details
+  limited to consent type and version. The admin accounts table shows Synthetic badges on the four test accounts.
+
+**Limitation:** a DB owner or superuser can still TRUNCATE or drop the table. Production needs a separate
+non-owner application role.

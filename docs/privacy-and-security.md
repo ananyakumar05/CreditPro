@@ -25,7 +25,14 @@
 - Consent history is preserved: withdrawal updates the active record (`granted = false`, `revoked_at` set), and subsequent grants create new records.
 - Only coarse regional fields (`state`, `district`) are collected; no continuous location tracking is implemented.
 
-## 4. Document Protection & Secrets Hygiene (Upcoming + Ongoing)
+## 4. Audit Trail
+
+- Registration, admin creation, consent grant/decline/revocation and profile creation/updates are recorded in the append-only `audit_logs` table, in the same database transaction as the action.
+- A database trigger rejects `UPDATE` and `DELETE` on audit rows. Audit details hold non-sensitive metadata only (no passwords, tokens or profile values).
+- Only administrators can read the audit trail (`GET /api/v1/admin/audit-logs`).
+- Limitation: a database owner can still `TRUNCATE`; a separate least-privilege DB role is required for production.
+
+## 5. Document Protection & Secrets Hygiene (Upcoming + Ongoing)
 
 - Uploaded evidence documents will be stored in `backend/private_uploads/`, outside public web roots, and served only via authenticated, role-authorized endpoints.
 - Secrets, `.env` files, credentials, and uploaded user documents remain excluded from Git via `.gitignore`.

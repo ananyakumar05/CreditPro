@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import uuid
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,6 +11,8 @@ import app.db.models  # noqa: F401
 from app.core.config import settings
 from app.core.security import hash_password, validate_password_strength
 from app.db.session import SessionLocal
+from app.modules.audit.models import AuditAction, AuditEntityType
+from app.modules.audit.service import SYSTEM_ACTOR_ROLE, record_audit_event
 from app.modules.auth.models import RoleName, User, normalize_email
 from app.modules.auth.seed import seed_roles
 
@@ -40,6 +44,7 @@ def seed_dev_admin(
         return existing
 
     admin_user = User(
+        id=uuid.uuid4(),
         email=normalized,
         full_name=full_name.strip() or "CreditPro Administrator",
         password_hash=hash_password(password),
@@ -47,6 +52,16 @@ def seed_dev_admin(
         is_active=True,
     )
     db.add(admin_user)
+    record_audit_event(
+        db,
+        action=AuditAction.ADMIN_CREATED,
+        entity_type=AuditEntityType.USER,
+        entity_id=admin_user.id,
+        actor_user_id=None,
+        actor_role=SYSTEM_ACTOR_ROLE,
+        subject_user_id=admin_user.id,
+        details={"role": RoleName.ADMIN.value, "via": "dev_bootstrap_cli"},
+    )
     db.commit()
     db.refresh(admin_user)
     return admin_user

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 import app.db.models  # noqa: F401
 from app.core.config import settings
 from app.db.session import check_database_connection, get_db
+from app.modules.audit.router import router as audit_router
 from app.modules.auth.admin_router import router as admin_router
 from app.modules.auth.consent_router import router as consent_router
 from app.modules.auth.router import router as auth_router
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     application.include_router(consent_router)
     application.include_router(borrowers_router)
     application.include_router(admin_router)
+    application.include_router(audit_router)
 
     return application
 

@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.modules.audit.models import AuditAction, AuditEntityType
+from app.modules.audit.service import record_audit_event
 from app.modules.auth.dependencies import (
     require_active_core_consent,
     require_role,
@@ -63,6 +67,7 @@ def _create_profile(
         )
 
     profile = BorrowerProfile(
+        id=uuid.uuid4(),
         user_id=user.id,
         segment=segment.value,
         entity_name=entity_name,
@@ -73,6 +78,16 @@ def _create_profile(
         segment_details=dict(segment_details),
     )
     db.add(profile)
+    record_audit_event(
+        db,
+        action=AuditAction.PROFILE_CREATED,
+        entity_type=AuditEntityType.BORROWER_PROFILE,
+        entity_id=profile.id,
+        actor_user_id=user.id,
+        actor_role=RoleName.BORROWER.value,
+        subject_user_id=user.id,
+        details={"segment": segment.value},
+    )
     db.commit()
     db.refresh(profile)
     return _serialize_profile(profile)
@@ -178,12 +193,31 @@ def update_my_borrower_profile(
             detail=exc.errors(),
         ) from exc
 
-    profile.entity_name = payload.entity_name
-    profile.state = payload.state
-    profile.district = payload.district
-    profile.primary_activity = payload.primary_activity
-    profile.years_active = payload.years_active
-    profile.segment_details = validated_details.model_dump()
+    new_values: dict[str, object] = {
+        "entity_name": payload.entity_name,
+        "state": payload.state,
+        "district": payload.district,
+        "primary_activity": payload.primary_activity,
+        "years_active": payload.years_active,
+        "segment_details": validated_details.model_dump(),
+    }
+    # Only field *names* are audited, never the values (they may be personal data).
+    changed_fields = sorted(
+        name for name, value in new_values.items() if getattr(profile, name) != value
+    )
+    for name, value in new_values.items():
+        setattr(profile, name, value)
+    if changed_fields:
+        record_audit_event(
+            db,
+            action=AuditAction.PROFILE_UPDATED,
+            entity_type=AuditEntityType.BORROWER_PROFILE,
+            entity_id=profile.id,
+            actor_user_id=current_user.id,
+            actor_role=RoleName.BORROWER.value,
+            subject_user_id=current_user.id,
+            details={"changed_fields": changed_fields},
+        )
     db.commit()
     db.refresh(profile)
     return _serialize_profile(profile)

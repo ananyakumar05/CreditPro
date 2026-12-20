@@ -12,6 +12,7 @@ export interface UserPublic {
   full_name: string;
   role: UserRole;
   is_active: boolean;
+  is_synthetic: boolean;
   last_login_at: string | null;
   created_at: string;
 }

@@ -7,7 +7,31 @@ from enum import StrEnum
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.modules.audit.models import AuditAction, AuditEntityType
+from app.modules.audit.service import SYSTEM_ACTOR_ROLE, record_audit_event
 from app.modules.auth.models import ConsentRecord
+
+
+def _audit_consent(
+    db: Session,
+    *,
+    action: AuditAction,
+    record: ConsentRecord,
+    actor_role: str,
+) -> None:
+    record_audit_event(
+        db,
+        action=action,
+        entity_type=AuditEntityType.CONSENT_RECORD,
+        entity_id=record.id,
+        actor_user_id=record.user_id,
+        actor_role=actor_role,
+        subject_user_id=record.user_id,
+        details={
+            "consent_type": record.consent_type,
+            "policy_version": record.policy_version,
+        },
+    )
 
 
 class ConsentType(StrEnum):
@@ -98,9 +122,11 @@ def grant_consent(
     policy_version: str,
     purpose: str,
     granted_at: datetime | None = None,
+    actor_role: str = SYSTEM_ACTOR_ROLE,
 ) -> ConsentRecord:
     """Create a new active ConsentRecord row, preserving prior consent history."""
     record = ConsentRecord(
+        id=uuid.uuid4(),
         user_id=user_id,
         consent_type=consent_type,
         policy_version=policy_version,
@@ -110,6 +136,7 @@ def grant_consent(
         revoked_at=None,
     )
     db.add(record)
+    _audit_consent(db, action=AuditAction.CONSENT_GRANTED, record=record, actor_role=actor_role)
     db.commit()
     db.refresh(record)
     return record
@@ -122,6 +149,7 @@ def record_consent_decision(
     consent_type: ConsentType,
     policy_version: str,
     granted: bool,
+    actor_role: str,
 ) -> ConsentRecord:
     """Persist an explicit consent grant or optional decline as a new history row."""
     policy = get_policy_definition(consent_type)
@@ -161,9 +189,15 @@ def record_consent_decision(
             )
         ).first()
         if active is not None:
-            return revoke_consent(db, consent_record_id=active.id, user_id=user_id)
+            return revoke_consent(
+                db,
+                consent_record_id=active.id,
+                user_id=user_id,
+                actor_role=actor_role,
+            )
 
     record = ConsentRecord(
+        id=uuid.uuid4(),
         user_id=user_id,
         consent_type=consent_type.value,
         policy_version=expected_version,
@@ -173,6 +207,12 @@ def record_consent_decision(
         revoked_at=None,
     )
     db.add(record)
+    _audit_consent(
+        db,
+        action=AuditAction.CONSENT_GRANTED if granted else AuditAction.CONSENT_DECLINED,
+        record=record,
+        actor_role=actor_role,
+    )
     db.commit()
     db.refresh(record)
     return record
@@ -184,6 +224,7 @@ def revoke_consent(
     consent_record_id: uuid.UUID,
     user_id: uuid.UUID | None = None,
     revoked_at: datetime | None = None,
+    actor_role: str = SYSTEM_ACTOR_ROLE,
 ) -> ConsentRecord:
     """Revoke an existing active ConsentRecord by updating that record in place."""
     record = db.get(ConsentRecord, consent_record_id)
@@ -194,6 +235,7 @@ def revoke_consent(
 
     record.granted = False
     record.revoked_at = revoked_at or datetime.now(timezone.utc)
+    _audit_consent(db, action=AuditAction.CONSENT_REVOKED, record=record, actor_role=actor_role)
     db.commit()
     db.refresh(record)
     return record

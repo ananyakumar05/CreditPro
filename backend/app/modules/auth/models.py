@@ -92,6 +92,14 @@ class User(TimestampMixin, Base):
         DateTime(timezone=True),
         nullable=True,
     )
+    # Marks clearly labelled demo/test accounts. Any future dataset (e.g. for a
+    # separately consented ML phase) must exclude rows where this is true.
+    is_synthetic: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
 
     role: Mapped[Role] = relationship(back_populates="users")
     consent_records: Mapped[list[ConsentRecord]] = relationship(

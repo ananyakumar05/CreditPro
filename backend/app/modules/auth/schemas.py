@@ -50,6 +50,7 @@ class UserPublic(BaseModel):
     full_name: str
     role: str
     is_active: bool
+    is_synthetic: bool
     last_login_at: datetime | None
     created_at: datetime
 

@@ -73,6 +73,7 @@ def submit_consent_decision(
             consent_type=payload.consent_type,
             policy_version=payload.policy_version,
             granted=payload.granted,
+            actor_role=current_user.role.name,
         )
     except ValueError as exc:
         raise HTTPException(
@@ -96,6 +97,7 @@ def withdraw_consent(
             db,
             consent_record_id=consent_id,
             user_id=current_user.id,
+            actor_role=current_user.role.name,
         )
     except LookupError as exc:
         raise HTTPException(

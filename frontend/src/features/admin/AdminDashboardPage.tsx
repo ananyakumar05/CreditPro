@@ -187,6 +187,11 @@ export function AdminDashboardPage() {
                         <tr key={user.id}>
                           <td className="py-2.5 pr-4 font-medium text-slate-900">
                             {user.full_name}
+                            {user.is_synthetic && (
+                              <Badge variant="secondary" className="ml-2">
+                                Synthetic
+                              </Badge>
+                            )}
                           </td>
                           <td className="py-2.5 pr-4 text-slate-600">
                             {user.email}

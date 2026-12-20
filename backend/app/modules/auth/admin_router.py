@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.security import hash_password
 from app.db.session import get_db
+from app.modules.audit.models import AuditAction, AuditEntityType
+from app.modules.audit.service import record_audit_event
 from app.modules.auth.dependencies import require_role, verify_csrf
 from app.modules.auth.models import Role, RoleName, User, normalize_email
 from app.modules.auth.router import serialize_user_public
@@ -97,7 +101,7 @@ def list_users(
 def provision_admin(
     payload: AdminCreateRequest,
     _csrf: None = Depends(verify_csrf),
-    _admin_user: User = Depends(require_role(RoleName.ADMIN)),
+    admin_actor: User = Depends(require_role(RoleName.ADMIN)),
     db: Session = Depends(get_db),
 ) -> UserPublic:
     """Allow an existing authorized ADMIN to provision another ADMIN account."""
@@ -117,6 +121,7 @@ def provision_admin(
         admin_role = seeded[RoleName.ADMIN.value]
 
     admin_user = User(
+        id=uuid.uuid4(),
         email=normalized_email,
         full_name=payload.full_name,
         password_hash=hash_password(payload.password),
@@ -124,6 +129,16 @@ def provision_admin(
         is_active=True,
     )
     db.add(admin_user)
+    record_audit_event(
+        db,
+        action=AuditAction.ADMIN_CREATED,
+        entity_type=AuditEntityType.USER,
+        entity_id=admin_user.id,
+        actor_user_id=admin_actor.id,
+        actor_role=RoleName.ADMIN.value,
+        subject_user_id=admin_user.id,
+        details={"role": RoleName.ADMIN.value, "via": "admin_api"},
+    )
     db.commit()
 
     created = db.scalars(

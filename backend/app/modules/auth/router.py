@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -17,6 +18,8 @@ from app.core.security import (
     verify_password,
 )
 from app.db.session import get_db
+from app.modules.audit.models import AuditAction, AuditEntityType
+from app.modules.audit.service import record_audit_event
 from app.modules.auth.consent import ConsentType, has_active_consent
 from app.modules.auth.dependencies import get_current_user, verify_csrf
 from app.modules.auth.models import Role, RoleName, User, normalize_email
@@ -50,6 +53,7 @@ def serialize_user_public(user: User) -> UserPublic:
         full_name=user.full_name,
         role=user.role.name,
         is_active=user.is_active,
+        is_synthetic=user.is_synthetic,
         last_login_at=user.last_login_at,
         created_at=user.created_at,
     )
@@ -117,6 +121,7 @@ def register_borrower(
         borrower_role = seeded[RoleName.BORROWER.value]
 
     user = User(
+        id=uuid.uuid4(),
         email=normalized_email,
         full_name=payload.full_name,
         password_hash=hash_password(payload.password),
@@ -125,6 +130,16 @@ def register_borrower(
         last_login_at=datetime.now(timezone.utc),
     )
     db.add(user)
+    record_audit_event(
+        db,
+        action=AuditAction.USER_REGISTERED,
+        entity_type=AuditEntityType.USER,
+        entity_id=user.id,
+        actor_user_id=user.id,
+        actor_role=RoleName.BORROWER.value,
+        subject_user_id=user.id,
+        details={"role": RoleName.BORROWER.value},
+    )
     db.commit()
 
     created = db.scalars(
