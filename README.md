@@ -6,10 +6,11 @@ CreditPro is a web-based alternative creditworthiness profile-building platform 
 
 ## Project Stage
 
-Pre-ML MVP in progress. Implemented and browser-verified (20 Dec 2026): borrower registration and login,
-consent capture and withdrawal, farmer and startup onboarding, borrower dashboard, administrator console
-and admin provisioning. Evidence submission, verification, audit log and rule-based assessment are being
-built module by module; see [`docs/dev-notes/`](./docs/dev-notes/) for the plan and development log.
+Pre-ML MVP complete for Review 1 (21 Dec 2026): registration and login, consent, farmer and startup profiles,
+structured evidence with encrypted documents, administrator verification, append-only audit log, rule-based
+assessment (Profile Confidence and Financial Activity, kept separate) with snapshots, and synthetic demo data.
+90 backend tests pass. See [`docs/HANDOFF.md`](./docs/HANDOFF.md) for the current state and limitations, and
+[`docs/review-1/`](./docs/review-1/) for the Review 1 packet.
 
 ## Architecture & Tech Stack
 
@@ -17,7 +18,7 @@ built module by module; see [`docs/dev-notes/`](./docs/dev-notes/) for the plan 
 - **Frontend:** React + TypeScript + Vite + Tailwind CSS + shadcn/ui
 - **Backend:** Python + FastAPI + SQLAlchemy + Alembic
 - **Database:** PostgreSQL
-- **Evidence Storage:** Private local backend directory (`backend/private_uploads/`), accessible only through authenticated, role-authorized endpoints (planned, module M3)
+- **Evidence Storage:** Private local backend directory (`backend/private_uploads/`), encrypted at rest (Fernet), accessible only through authenticated, role-authorized endpoints
 - **Initial Assessment:** Transparent rule-based engine (no ML libraries installed in the initial phase)
 
 ## Repository Structure
@@ -32,7 +33,7 @@ CreditPro/
 └── docs/                # Architecture, schema, assessment, API & privacy docs
 ```
 
-## Local Setup (Skeleton)
+## Local Setup
 
 ### Backend
 ```bash
@@ -40,7 +41,11 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env
+cp .env.example .env              # then set DATABASE_URL, JWT_SECRET_KEY (32+ chars)
+python -m app.storage.generate_key  # paste the output into DOCUMENT_ENCRYPTION_KEYS in .env; never commit it
+alembic upgrade head
+python -m app.db.seed               # roles
+python -m app.db.seed_demo          # optional: [SYNTHETIC] demo accounts; passwords go to .demo-credentials
 uvicorn app.main:app --reload
 ```
 

@@ -1,6 +1,6 @@
 # API Overview
 
-> **Status:** `health`, `auth`, `consent`, `borrowers` onboarding, `admin` baseline and admin audit-log endpoints implemented. Evidence, verification, and assessment endpoints remain planned for later phases.
+> **Status:** All MVP endpoints below are implemented and covered by automated tests (90 passing on 21 Dec 2026). Interactive schema: `GET /docs` (Swagger UI) when the backend runs locally.
 
 ## 1. Implemented Endpoints
 
@@ -32,6 +32,7 @@
 - `POST /api/v1/evidence` — Submit an entry; starts `PENDING` (active core consent + CSRF); audited `EVIDENCE_SUBMITTED`
 - `GET /api/v1/evidence/{id}` — Detail, incl. linked invoice (payments) or linked-payment coverage (invoices)
 - `PUT /api/v1/evidence/{id}` — Edit a `PENDING` entry; category is fixed (active core consent + CSRF); audited with changed field names
+- `POST /api/v1/evidence/{id}/resubmit` — Submit a corrected copy of a `REJECTED` entry; links once to the original (active core consent + CSRF); audited `EVIDENCE_RESUBMITTED`
 - `POST /api/v1/evidence/{id}/withdraw` — Withdraw a `PENDING` entry (CSRF; allowed without consent because it reduces processing)
 - `POST /api/v1/evidence/{id}/documents` — Multipart upload (`file`): PDF/PNG/JPG by real signature, ≤ 5 MB, ≤ 3 per entry, `PENDING` entries only (active core consent + CSRF); stored encrypted; flags `possible_duplicate` if the same file is on another of the borrower's entries; audited `DOCUMENT_UPLOADED`
 - `DELETE /api/v1/evidence/{id}/documents/{doc_id}` — Remove from a `PENDING` entry (CSRF; consent not required); file deleted from storage; audited
@@ -46,9 +47,29 @@
 - `GET /api/v1/admin/evidence/{id}/documents/{doc_id}/download` — Decrypt a borrower's document for review (`ADMIN`; audited; **403 "Review paused"** while the borrower's core consent is withdrawn)
 - `GET /api/v1/admin/audit-logs?subject_user_id=&action=&limit=&offset=` — Read-only, newest-first audit trail with actor/subject emails (`ADMIN` role; `limit` 1–200, default 50)
 
+### Verification (`/api/v1/admin`, `ADMIN` role)
+- `GET /api/v1/admin/review-queue?segment=&category=&limit=&offset=` — Pending entries, oldest first
+- `GET /api/v1/admin/borrowers?q=&segment=&has_pending=` — Borrower search with evidence counts and consent state
+- `GET /api/v1/admin/borrowers/{profile_id}` — Profile, consent history and counts
+- `GET /api/v1/admin/borrowers/{profile_id}/evidence` — All of that borrower's entries
+- `GET /api/v1/admin/evidence-categories` — Category registry (both segments)
+- `GET /api/v1/admin/rejection-reasons` — Allowed rejection reason codes
+- `GET /api/v1/admin/evidence/{id}` — Entry with documents, review and borrower summary
+- `POST /api/v1/admin/evidence/{id}/verify` — Final verify with optional note (CSRF; row lock; **409** if already decided; **403** while the borrower's core consent is withdrawn); audited `EVIDENCE_VERIFIED`; writes an assessment snapshot in the same transaction
+- `POST /api/v1/admin/evidence/{id}/reject` — Final reject; **reason code and note required** (DB check); otherwise as verify; audited `EVIDENCE_REJECTED`
+
+### Assessment (rules-v1.0, pre-ML, deterministic)
+- `GET /api/v1/assessment/me` — Current Profile Confidence and Financial Activity, computed live (`BORROWER`; **403** while core consent is withdrawn)
+- `GET /api/v1/assessment/me/snapshots` — Saved snapshots (summary)
+- `GET /api/v1/assessment/me/snapshots/{snapshot_id}` — A saved result, reproduced exactly as stored
+- `GET /api/v1/borrowers/me/progress` — Covered areas, pending/verified counts and next steps
+- `GET /api/v1/admin/borrowers/{profile_id}/assessment` — Admin view: current result plus snapshot list
+- `GET /api/v1/admin/borrowers/{profile_id}/assessment/snapshots/{snapshot_id}` — A borrower's saved snapshot
+
+Profile Confidence and Financial Activity are separate objects in every response; there is no combined score.
+
 User summaries (`/auth/me`, `/admin/users`) include `is_synthetic`.
 
-## 2. Planned Future API Domains
+## 2. Not implemented (out of MVP scope)
 
-- `/api/v1/verification/*` — Administrator verification queue and review actions
-- `/api/v1/assessment/*` — Rule-based profile assessment generation and explanations
+- Lender access, consent-based sharing to third parties, notifications, and any ML-based scoring.

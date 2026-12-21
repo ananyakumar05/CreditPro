@@ -379,3 +379,36 @@ Developer A's session under Developer A's name. The plan's ownership table and i
   - Dashboard progress shows covered areas and next steps.
   - Profile edit saved (years active 1 → 2, segment locked).
   - Selecting a snapshot shows the saved result.
+
+**M5 commit:** `a7fcbea`.
+
+## 2026-12-20 / 21: M6 (synthetic demo data, end-to-end journey, screenshots)
+
+**Built:**
+- `python -m app.db.seed_demo`: creates `synthetic.admin@`, `synthetic.farmer@` and `synthetic.startup@example.com`
+  through the service layer (so status rules, reviews and snapshots behave as in real use). All names carry
+  `[SYNTHETIC]`, every entry note says "Synthetic demonstration entry. Not real financial data.", and the users are
+  flagged `is_synthetic`. Idempotent: a second run creates nothing. Passwords come from `DEMO_*_PASSWORD` or are
+  generated and written only to the git-ignored `backend/.demo-credentials`.
+- `tests/test_seed_and_journey.py`: seed idempotency, and a full API journey (register → consent → onboard →
+  submit → upload → admin reject → resubmit → verify → snapshot → assessment).
+- `docs/evidence/`: 29 screenshots captured from the running app with synthetic accounts (README lists them).
+
+**Fixed during the run:**
+- Reject → Cancel → Verify carried the reject note into the verify form. `openDecision` now resets note and
+  reason. Retested in the browser: the verify note is empty. One synthetic entry ("Harvest labour") was verified
+  with the carried-over note before the fix; it is left as-is and disclosed in `docs/evidence/README.md`.
+- Removed stale "later phases" copy from onboarding; the header name now shows only at `xl` widths.
+
+**Verification:** pytest 90 passed; `tsc` and `vite build` pass; Alembic head `e2c7a4486b9e`.
+
+**M6 commits:** `2bffead` (seed, journey test, screenshots 01–24) and the M7 commit (screenshots 25–29, docs).
+
+## 2026-12-21: M7 (documentation and Review 1 packet)
+
+- Updated `api-overview.md` and `database-schema.md` for verification and assessment; rewrote `architecture.md`.
+- Added `docs/design/` (HLD, LLD, diagrams in Mermaid), `docs/functional-specification.md`,
+  `docs/testing/test-cases.md` (with actual results from the 21 Dec run), and the Review 1 packet in
+  `docs/review-1/` (backlog, sprint, retrospective, TRL, checklist, and filled SRM templates plus the PPT).
+- Fields that need people (names, registration numbers, guide, signatures, daily scrum attendance, the guide
+  meeting) are left as marked blanks. Nothing was filled in on anyone's behalf.

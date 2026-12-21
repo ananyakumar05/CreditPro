@@ -9,8 +9,9 @@ detail with documents and decision, a rejected entry with its resubmission link,
 restrictions, the startup assessment (monthly), the admin overview KPIs, the review queue, evidence review,
 and the reject form with the decision on the original entry.
 
-**Still to capture:** admin borrower list and detail, the admin assessment tab and audit activity, and a
-recorded decision.
+Files 25–29 (captured 21 Dec 2026) show the admin borrower list, the borrower detail (profile and consent),
+the admin Assessment tab, the borrower's audit activity, and a recorded verify decision on a self-declared
+entry ("Tractor rental for land preparation").
 
 **Note:** while capturing these, a bug was found and fixed. Text from a cancelled reject form carried into the
 verify note. As a result, one synthetic entry ("Harvest labour (6 workers, 5 days)") has a messy note.

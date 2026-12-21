@@ -1,6 +1,6 @@
 # Database Schema & Migration Plan
 
-> **Status:** Core tables (`roles`, `users`, `consent_records`, `borrower_profiles`) the append-only `audit_logs` table and `evidence_records` are implemented via Alembic revisions `46e20a78a24a`, `6c2b04635f48`, `6c8c77d1a52e`, `3770ff763e4a` and `ed9e26cccc29` (documents). Review and assessment tables are planned (see `docs/dev-notes/01-implementation-plan.md`).
+> **Status:** All MVP tables are implemented via Alembic revisions `46e20a78a24a` → `6c2b04635f48` → `6c8c77d1a52e` (audit) → `3770ff763e4a` (evidence) → `ed9e26cccc29` (documents) → `d6a7074ccf50` (reviews) → `e2c7a4486b9e` (assessment snapshots, head). Each revision was checked with an upgrade → downgrade → upgrade round trip on `creditpro_test`.
 
 ## 1. Migration & Seeding Workflow
 
@@ -89,7 +89,24 @@
 - At most 3 documents per entry (enforced in the service with a row lock on the evidence entry).
 - `ON DELETE RESTRICT` on `evidence_id` means evidence rows with documents cannot be silently deleted; a future account-deletion feature must remove files explicitly.
 
-## 3. Planned Future Tables (Not Yet Implemented)
+### `evidence_reviews` (`app/modules/verification/models.py`, revision `d6a7074ccf50`)
+- `id` (`UUID`, PK); `evidence_id` (FK → `evidence_records.id`, **`UNIQUE`**: one final decision per entry); `reviewer_user_id` (FK → `users.id`, nullable)
+- `decision` (`CHECK IN ('VERIFIED','REJECTED')`)
+- `reason_code` (`VARCHAR(40)`), `note` (`TEXT`) — **`CHECK`: a rejection needs a reason code and a non-blank note**
+- `evidence_basis` (`CHECK IN ('DOCUMENT_SUPPORTED','SELF_DECLARED')`) and `document_count_at_review` — what the reviewer saw at decision time
+- `decided_at` (`TIMESTAMPTZ`)
+- The decision, the entry's status change, the audit row and the assessment snapshot are written in one transaction, with a row lock on the evidence entry.
 
-3. **`verification_reviews`** — Administrator review decisions and notes.
-4. **`assessments`** — Rule-based snapshots separating profile confidence from financial assessment.
+### `assessment_snapshots` (`app/modules/assessment/models.py`, revision `e2c7a4486b9e`)
+- `id` (`UUID`, PK); `borrower_profile_id` (FK, index with `created_at`)
+- `calculation_version` (e.g. `rules-v1.0`), `rules_config_hash` (SHA-256 of the rule constants)
+- `window_start`, `window_end` (`DATE`)
+- **Profile Confidence:** `profile_confidence_band` (`CHECK IN (LOW, MEDIUM, HIGH)`), `profile_confidence_points`, `profile_confidence_breakdown` (`JSONB`)
+- **Financial Activity (separate columns):** `financial_activity_status`, `financial_activity` (`JSONB`)
+- **Repayment:** `repayment_status` (`CHECK IN (UNAVAILABLE, OBSERVED)`), `repayment` (`JSONB`)
+- `explanations`, `evidence_refs` (`JSONB`), `result_hash` (de-duplication), `trigger`, `trigger_review_id`, `created_at`
+- Snapshots are never updated; a new one is written only when the result hash changes.
+
+## 3. Not implemented
+
+- Lender/third-party sharing tables, notification tables, ML feature stores. None are needed for the MVP.
