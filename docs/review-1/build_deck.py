@@ -191,12 +191,12 @@ footer(s, n := nxt())
 
 # 2b Base paper ----------------------------------------------------------------------------------------
 s = new(notes="Say clearly: the base paper is published work by others; our article is our own unpublished draft. "
-              "We share its users and requirement-led approach but do not predict, so accuracy cannot be compared.")
-title(s, "Base paper and research gap", "Simumba, Okami, Kodaka and Kohtake, IEEE ISSE 2018, doi: 10.1109/SysEng.2018.8544442")
+              "We share its users and its use of several evidence types, but we do not predict, so accuracy cannot be compared. They use the upload of a document photo as a signal; we have a person verify the document.")
+title(s, "Base paper and research gap", "Simumba, Okami, Kodaka and Kohtake, Symmetry, vol. 13, no. 4, 575, 2021, doi: 10.3390/sym13040575")
 card(s, 0.6, 1.95, 5.9, 3.3, fill=PALE)
 text(s, 0.95, 2.15, 5.2, 0.6, "Base paper", size=22, font=HEAD, bold=True, color=DEEP)
-bullets(s, 0.95, 2.8, 5.2, 2.3, ["Smallholder farmers in Cambodia with no financial history", "Factors derived from stakeholder requirements",
-                                 "Trained logistic regression and SVM models"], size=16)
+bullets(s, 0.95, 2.8, 5.2, 2.3, ["Farmers in rural Cambodia; 288 loans with known outcomes", "Mobile, satellite and public map data",
+                                 "Seven trained models; mean accuracy up 18 points over mobile data alone"], size=16)
 card(s, 6.8, 1.95, 5.9, 3.3, fill=MOSS)
 text(s, 7.15, 2.15, 5.2, 0.6, "CreditPro", size=22, font=HEAD, bold=True, color=DEEP)
 bullets(s, 7.15, 2.8, 5.2, 2.3, ["Farmers and startups in India", "Adds consent, human verification and audit",

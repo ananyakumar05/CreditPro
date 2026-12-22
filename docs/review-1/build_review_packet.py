@@ -646,7 +646,7 @@ VF_ROWS = {
         "Basis: references 1–5 (gap 1: [1], [2]; gap 2: [5] on transparency; gap 3: our own design argument, to be "
         "confirmed with the guide)."),
     4: ("\n".join(f"{i}. " + REFS[k].replace("_", "") + (" (Base paper)" if i == 1 else "") for i, k in enumerate(
-        ("simumba2018", "bjorkegren", "oskarsdottir", "berg", "bucker"), start=1))
+        ("simumba2021", "bjorkegren", "oskarsdottir", "berg", "bucker"), start=1))
         + "\n" + TODO.format("add indexing (SCI / Scopus) and impact factor for each; read the papers before signing")),
     5: ("1. Structured, category-specific evidence with encrypted documents and human verification.\n"
         "2. Two separate, fully explained rule-based outputs; missing data = unavailable, never negative.\n"

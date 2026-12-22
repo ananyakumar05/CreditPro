@@ -89,8 +89,8 @@ def build_base_paper():
     d = new_doc()
     heading_block(d, "Base Paper Analysis", "Published research that CreditPro builds on, and how our own article differs")
     para(d, "**How these were checked:** title, authors, venue, year and DOI were confirmed in Crossref on 22 Dec 2026. "
-            "The summaries come from the published abstracts, not the full papers. The team must read the full base "
-            "paper before the review and correct anything here that the full text contradicts.")
+            "The recommended base paper was read in full text. The other papers are summarised from their published "
+            "abstracts or titles only, so read them before relying on them.")
     d.add_heading("1. Base paper and our article are different things", level=1)
     table(d, ["", "Base paper", "Our initial research article"], [
         ["What it is", "A genuine paper already published by other researchers", "Our own unpublished draft about CreditPro"],
@@ -98,28 +98,37 @@ def build_base_paper():
         ["Results in it", "Belong to its authors; we cite them", "Only what we ran on our own prototype"],
         ["File", "This document (find the paper through its DOI)", "`Initial Research Article - CreditPro (IEEE draft).docx`"]], widths=[2.8, 6.4, 6.8])
     d.add_heading("2. Recommended base paper", level=1)
-    add_ref(d.add_paragraph(), REFS["simumba2018"])
-    para(d, "**What it did (abstract):** proposed a way to develop alternative scoring factors from stakeholder requirements for "
-            "smallholder farmers who lack financial history. It used surveys and a mobile application with farmers in "
-            "rural Cambodia, and compared multiple logistic regression with support vector machines by AUC and accuracy.")
+    add_ref(d.add_paragraph(), REFS["simumba2021"])
+    para(d, "**Free to read (CC BY 4.0):** https://www.mdpi.com/2073-8994/13/4/575")
+    para(d, "**What it did:** combined mobile application, satellite and public geospatial data to score farmers in rural Cambodia "
+            "who lack financial history. It used one-year loans from 2018 to 2019 (245 repaid, 43 defaulted) and trained seven "
+            "types of model on four data combinations.")
+    para(d, "**What it found:** using all three sources performed significantly better than mobile data alone. Mean accuracy improved by 18 percentage points "
+            "and mean F1 by 0.149. Random forest on all three sources reached 0.881 accuracy on held-out data. The authors warn "
+            "that the held-out sample was small and ask for repeated validation on larger data.")
     para(d, "**Why it fits CreditPro:**")
-    bullets(d, ["Same users: smallholder farmers with no financial history.",
-                "Same starting point: decide which non-traditional factors matter from the context, then collect them.",
-                "Same wider aim: financial inclusion of people that traditional scoring leaves out.",
-                "It is an IEEE conference paper, so it suits an IEEE-format article."])
+    bullets(d, ["Same users: smallholder farmers without the financial history that scoring normally needs.",
+                "Same belief: several kinds of alternative evidence say more than one.",
+                "It asks for borrower permission, privacy, data security and fair choice of variables. CreditPro builds consent, "
+                "encryption and audit into the system.",
+                "It notes that missing data is a common problem for this group. CreditPro makes missing data an explicit, "
+                "non-negative status.",
+                "It notes that simpler models are easier for stakeholders to understand. CreditPro uses published rules."])
     table(d, ["Aspect", "Base paper", "CreditPro"], [
-        ["Users", "Smallholder farmers (Cambodia)", "Farmers and early-stage startups (India)"],
-        ["Data", "Surveys and a mobile application", "18 structured evidence categories with supporting documents"],
-        ["Method", "Trained statistical and ML models", "Deterministic published rules; no ML"],
-        ["Output", "Model for credit decisions", "Profile Confidence and Financial Activity, kept separate; no credit decision"],
-        ["Evaluation", "AUC and accuracy on collected data", "Rule-behaviour checks on synthetic data; no accuracy claim"],
-        ["Our addition", "–", "Human verification, consent gate, audit trail, explicit handling of missing data"]], widths=[2.6, 6.2, 7.2])
-    para(d, "**Limit to state openly:** we do not reproduce or outperform the base paper. It predicts; CreditPro does not. "
-            "The two cannot be compared on accuracy.")
+        ["Users", "Smallholder farmers (rural Cambodia)", "Farmers and early-stage startups (India)"],
+        ["Data", "Mobile application, satellite and public map data", "18 structured evidence categories entered by the borrower"],
+        ["Documents", "Whether a photo of an ID or land document was uploaded is a model input", "A person checks the document itself; it is stored encrypted"],
+        ["Method", "Seven trained models, including logistic regression and random forest", "Deterministic published rules; no ML"],
+        ["Output", "Good or bad borrower classification", "Profile Confidence and Financial Activity, kept separate; no credit decision"],
+        ["Missing data", "Filled in with mean values", "Shown as unavailable, never as negative"],
+        ["Evaluation", "Accuracy, AUC and F1 on real loan outcomes", "Rule-behaviour checks on synthetic data; no accuracy claim"]], widths=[2.4, 6.4, 7.2])
+    para(d, "**Limits to state openly:** we do not reproduce or outperform the base paper. It has real loan outcomes and predicts; "
+            "CreditPro has neither, so the two cannot be compared on accuracy. CreditPro does not use satellite or map data; that "
+            "is a possible future extension. The base paper was tested on farmers only. Its authors say the approach could suit other borrowers if other variables are collected; it does not test startups.")
     d.add_heading("3. Other suitable base papers", level=1)
     table(d, ["Paper", "Relevance", "Why it is not the first choice"], [
         [REFS["bjorkegren"], "Mobile phone behaviour predicts repayment for people with thin or no financial history", "Uses call records and a telecom lender; no farmers or verified evidence"],
-        [REFS["simumba2021"], "Same research group; combines mobile, satellite and public geospatial data where financial data are missing. Open access", "Needs satellite data, which CreditPro does not use"],
+        [REFS["simumba2018"], "Same research group; derives alternative scoring factors from stakeholder requirements for farmers", "Behind a paywall, so the team could not read it in full"],
         [REFS["oskarsdottir"], "Shows alternative data can add value to credit scoring", "Relies on call networks and bank data"],
         [REFS["berg"], "Simple digital-footprint variables match the information content of bureau scores", "Online shoppers, not farmers or startups"]], widths=[7.2, 5, 3.8], size=9)
     d.add_heading("4. Supporting papers for the design choices", level=1)
@@ -137,7 +146,7 @@ def build_base_paper():
     para(d, "This gap rests on the ten papers listed here, not on a full systematic review. The team should widen the survey "
             "(Review 0 expects 15 to 20 papers for research projects) and confirm the gap with the guide.")
     d.add_heading("6. Before the review", level=1)
-    bullets(d, ["Download the base paper through the SRM library or IEEE Xplore and read it fully.",
+    bullets(d, ["Every member reads the base paper (PDF supplied with this packet; 17 pages).",
                 "Confirm the choice with the guide.",
                 "Look up each paper's indexing (Scopus / SCI) and impact factor; these were not checked."])
     for t in d.tables:
@@ -206,7 +215,7 @@ def columns(section, n):
 
 def build_article():
     chart()
-    order = ["simumba2018", "simumba2017", "simumba2021", "bjorkegren", "oskarsdottir", "berg", "dimaggio", "bucker", "rudin", "kozodoi", "dastile"]
+    order = ["simumba2021", "simumba2018", "simumba2017", "bjorkegren", "oskarsdottir", "berg", "dimaggio", "bucker", "rudin", "kozodoi", "dastile"]
     num = {k: i for i, k in enumerate(order, 1)}
     r, pc, sens = RES["regularity"], RES["property_checks"], RES["band_change_percent"]
     lad = {x["step"]: x for x in RES["ladder"]}
@@ -300,7 +309,7 @@ def build_article():
     h1("I. Introduction")
     body("Lenders usually rely on formal credit history. People without one are hard to assess even when they earn and pay "
          "regularly. Smallholder farmers are a clear example: prior work reports that they struggle to obtain loans because the "
-         "financial history needed for scoring is missing {simumba2018}, {simumba2017}. New businesses face a similar problem.")
+         "financial history needed for scoring is missing {simumba2021}–{simumba2017}. New businesses face a similar problem.")
     body("Alternative data offers one response, and several studies report that it carries useful information "
          "{bjorkegren}–{dimaggio}. These studies generally begin once data has been collected and ask how well it predicts "
          "repayment. We ask what should happen before that: how can a borrower's evidence be collected with consent, checked, and "
@@ -312,13 +321,16 @@ def build_article():
 
     h1("II. Related Work")
     h2("A. Base paper")
-    body("Our base paper is Simumba et al. {simumba2018}, who derive alternative scoring factors from stakeholder requirements for farmers without "
-         "financial history. They use survey and mobile-application data from rural Cambodia and compare logistic regression with "
-         "support vector machines. We share its users and its requirement-led view of factors. We differ by adding "
-         "verification and consent, and by stopping before prediction.")
+    body("Our base paper is Simumba et al. {simumba2021}, who combine mobile application, satellite and public geospatial data to score "
+         "farmers in rural Cambodia. They train seven types of model on loans with known outcomes (245 repaid, 43 defaulted). Using all three sources "
+         "raised mean accuracy by 18 percentage points over mobile data alone, although the authors note that their held-out sample was small.")
+    body("We share their users and their view that several kinds of evidence are better than one. They also call for borrower "
+         "permission, data security and fair variable selection, which we treat as system requirements. We differ in three ways. They use the "
+         "upload of a document photo as a model input, while we have a person verify the document. They fill missing values with means, while we "
+         "report them as unavailable. They predict repayment, while we stop before prediction.")
     h2("B. Alternative data")
-    body("The same group earlier used reports from a farming application {simumba2017} and later combined mobile, satellite and public "
-         "geospatial data, which performed better than mobile data alone {simumba2021}. Björkegren and Grissen show that mobile phone "
+    body("The same group earlier used reports from a farming application {simumba2017} and derived scoring factors from stakeholder "
+         "requirements {simumba2018}. Björkegren and Grissen show that mobile phone "
          "behaviour predicts repayment, including for people with no financial history {bjorkegren}. Óskarsdóttir et al. report gains from "
          "call networks {oskarsdottir}. Berg et al. find that simple digital-footprint variables match the information content of bureau "
          "scores {berg}. Di Maggio and Ratnadiwakara find benefits for thin-file borrowers on a U.S. platform {dimaggio}.")
