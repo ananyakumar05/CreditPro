@@ -189,6 +189,22 @@ text(s, 0.6, 6.25, 12, 0.5, "SDG 8, target 8.10: expand access to banking and fi
      size=14, italic=True, color=FOREST)
 footer(s, n := nxt())
 
+# 2b Base paper ----------------------------------------------------------------------------------------
+s = new(notes="Say clearly: the base paper is published work by others; our article is our own unpublished draft. "
+              "We share its users and requirement-led approach but do not predict, so accuracy cannot be compared.")
+title(s, "Base paper and research gap", "Simumba, Okami, Kodaka and Kohtake, IEEE ISSE 2018, doi: 10.1109/SysEng.2018.8544442")
+card(s, 0.6, 1.95, 5.9, 3.3, fill=PALE)
+text(s, 0.95, 2.15, 5.2, 0.6, "Base paper", size=22, font=HEAD, bold=True, color=DEEP)
+bullets(s, 0.95, 2.8, 5.2, 2.3, ["Smallholder farmers in Cambodia with no financial history", "Factors derived from stakeholder requirements",
+                                 "Trained logistic regression and SVM models"], size=16)
+card(s, 6.8, 1.95, 5.9, 3.3, fill=MOSS)
+text(s, 7.15, 2.15, 5.2, 0.6, "CreditPro", size=22, font=HEAD, bold=True, color=DEEP)
+bullets(s, 7.15, 2.8, 5.2, 2.3, ["Farmers and startups in India", "Adds consent, human verification and audit",
+                                 "Published rules, no prediction and no credit score"], size=16)
+text(s, 0.6, 5.55, 12.1, 1.2, "Gap: the papers we reviewed focus on prediction. We focus on the earlier step: verified, explained evidence "
+                              "where missing data is not treated as risk.", size=18, bold=True, color=FOREST)
+footer(s, n := nxt())
+
 # 3 Solution & objectives ----------------------------------------------------------------------------
 s = new(notes="Walk through the five objectives and which ones Sprint 1 achieved.")
 title(s, "What CreditPro does", "Evidence in, human verification, transparent rule-based picture out – never a credit score")
@@ -336,6 +352,20 @@ bullets(s, 0.6, 4.55, 12.1, 2.3, [
     "Gap: no automated frontend tests yet – first item of the Sprint 2 backlog"], size=15)
 footer(s, n := nxt())
 
+# 13b Experiments --------------------------------------------------------------------------------------
+s = new(notes="All data is synthetic and there are no repayment outcomes, so we claim no accuracy. The weakness is a real "
+              "finding: verification and document support are ratios, so one good entry earns full marks. "
+              "Carbon figures are CodeCarbon estimates from CPU load.")
+title(s, "Preliminary experiments", "1,000 synthetic profiles on the real rules engine – rule behaviour only, not accuracy")
+picture(s, ROOT / "docs" / "research" / "confidence-ladder.png", 0.6, 1.85, 6.2, 4.6, border=False)
+bullets(s, 7.2, 1.95, 5.5, 4.6, [
+    "Five intended rule properties held in all 1,000 cases",
+    "Monthly rule called 867 of 1,000 synthetic farmers irregular; the crop-cycle rule called 92 irregular",
+    "Weakness found: one verified entry already reaches MEDIUM, two reach HIGH",
+    "Shifting both thresholds by 5 points changes 13–15% of bands, so calibrate thresholds first",
+    "Carbon test log: about 0.06 g CO2e per test-suite run (estimate)"], size=16)
+footer(s, n := nxt())
+
 # 14 Retrospective -----------------------------------------------------------------------------------
 s = new(notes="This is a draft from the development log. The team must agree it.")
 title(s, "Sprint 1 retrospective (draft for team agreement)")
@@ -372,7 +402,7 @@ text(s, 0.8, 0.6, 11.7, 0.9, "Sprint 2 and open items", size=36, font=HEAD, bold
 left = ["Frontend and end-to-end tests", "Rule calibration with guide and experts", "Usability sessions (with consent)",
         "Mobile layout and regional languages", "Hardening: shared rate limiter, virus scan, KMS"]
 right = ["Record each member's contribution and Sprint 2 module owners",
-         "Fill team, guide and reference fields on the validation form",
+         "Read the base paper; add team, guide and indexing to the validation form",
          "Keep daily scrum notes in MS Planner / OneNote"]
 text(s, 0.8, 1.8, 5.8, 0.5, "Planned", size=20, font=HEAD, bold=True, color=AMBER)
 bullets(s, 0.8, 2.45, 5.8, 4.2, left, size=16, color=WHITE)

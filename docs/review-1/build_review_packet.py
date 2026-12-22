@@ -22,6 +22,7 @@ from pathlib import Path
 
 import docx
 import openpyxl
+from references import REFS
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -218,7 +219,7 @@ def write_test_cases_md() -> None:
               "## 3. Defects found during testing", "",
               "| ID | Found | Description | Fix | Retest |", "|---|---|---|---|---|",
               "| D1 | 20 Dec 2026, browser | Reject note carried into the verify form after Cancel | `openDecision` resets note and reason | Pass |",
-              "| D2 | 20 Dec 2026, browser | Freshness gave full points to a single verified entry (startup scored MEDIUM 58) | Freshness scored over all 4 areas (now 47, LOW) + regression test | Pass |",
+              "| D2 | 20 Dec 2026, browser | Freshness gave full points to a single verified entry (startup scored MEDIUM 58) | Freshness scored over all 4 areas (now 47, still MEDIUM; thin profiles remain a known calibration limit) + regression test | Pass |",
               "| D3 | 20 Dec 2026, browser | Category card badges squeezed long titles | Short labels, no-wrap badges | Pass |",
               "| D4 | 20 Dec 2026, browser | No way to restore consent after withdrawal | Restore button on dashboard | Pass |",
               ""]
@@ -642,9 +643,11 @@ VF_ROWS = {
     3: ("1. Thin-file borrowers lack a structured, verifiable way to present seasonal or informal income.\n"
         "2. Alternative scoring is often opaque and can penalise missing data as risk.\n"
         "3. Farm income is usually judged on calendar months, not the farmer's own crop cycles.\n"
-        + TODO.format("support each gap with the five references below")),
-    4: TODO.format("five research articles or patents in IEEE format with indexing and year. "
-                   "Not filled here to avoid unverified citations"),
+        "Basis: references 1–5 (gap 1: [1], [2]; gap 2: [5] on transparency; gap 3: our own design argument, to be "
+        "confirmed with the guide)."),
+    4: ("\n".join(f"{i}. " + REFS[k].replace("_", "") + (" (Base paper)" if i == 1 else "") for i, k in enumerate(
+        ("simumba2018", "bjorkegren", "oskarsdottir", "berg", "bucker"), start=1))
+        + "\n" + TODO.format("add indexing (SCI / Scopus) and impact factor for each; read the papers before signing")),
     5: ("1. Structured, category-specific evidence with encrypted documents and human verification.\n"
         "2. Two separate, fully explained rule-based outputs; missing data = unavailable, never negative.\n"
         "3. Seasonal regularity judged against the farmer's own verified crop cycles."),
@@ -692,7 +695,7 @@ def build_validation_form() -> None:
                                   "Farmers and Startups " + TODO.format("confirm registered title"))
     set_cell(t0.rows[1].cells[1], "☑ Product-oriented (assessed on TRL)   ☐ Research-oriented (assessed on RRL)")
     set_cell(t0.rows[2].cells[1], "FinTech / financial inclusion (web application, data privacy)")
-    set_cell(t0.rows[3].cells[1], t0.rows[3].cells[1].text + "\n" + TODO.format("tick the topic source"))
+    set_cell(t0.rows[3].cells[1], t0.rows[3].cells[1].text.replace("☐ Own topic", "☑ Own topic"))
     set_cell(t0.rows[4].cells[1], t0.rows[4].cells[1].text + "\n" + TODO.format("tick"))
     for r in d.tables[1].rows:
         for c in (1, 3):
@@ -724,13 +727,13 @@ def build_validation_form() -> None:
     set_cell(t5.rows[1].cells[1], "☑ TRL 5 (proposed; confirm with supervisor)   ☐ RRL ___", size=9)
     t7 = d.tables[7]
     f_rows = {
-        0: ("Scrum. Sprint 1 work is recorded in the Git history (18–21 Dec 2026) and "
-            "docs/dev-notes/DEVELOPMENT_LOG.md. " + TODO.format("sprint length, MS Planner board link, OneNote daily scrum")),
+        0: ("Scrum. Sprint 1 work is recorded in the Git history (from 18 Dec 2026) and "
+            "docs/dev-notes/DEVELOPMENT_LOG.md. Sprint 1: 18 Dec 2026 to 8 Jan 2027. " + TODO.format("MS Planner board link, OneNote daily scrum")),
         1: ("SDG: 8   Target: 8.10 – expand access to banking and financial services for all. CreditPro helps "
             "thin-file farmers and small businesses present verified financial evidence. Related: SDG 2 target 2.3 "
             "(access to financial services for small-scale food producers)."),
-        2: ("Low compute: a single web process and database, no ML training. Hosting footprint to be measured with "
-            "a carbon tool such as CodeCarbon " + TODO.format("confirm tool") + ". Risks: sensitive financial and "
+        2: ("Low compute: a single web process and database, no ML training. Carbon tool: "
+            "CodeCarbon; first test log recorded 22 Dec 2026 (about 0.06 g CO2e per test-suite run, estimated). Risks: sensitive financial and "
             "personal data (mitigated by consent, encryption, RBAC, audit); risk of unfair outcomes (mitigated by "
             "treating missing data as unavailable and showing explanations); demo data is synthetic."),
         3: "1. None at present.\n2. " + TODO.format("add if any"),
@@ -780,6 +783,7 @@ def build_handbook() -> None:
         ("20 Dec 2026", "20 Dec 2026", "M5: rule-based assessment, snapshots, progress, profile editing"),
         ("20 Dec 2026", "21 Dec 2026", "M6: synthetic demo seed, end-to-end test, screenshots"),
         ("21 Dec 2026", "21 Dec 2026", "M7: architecture, functional, test and Review 1 documentation"),
+        ("22 Dec 2026", "22 Dec 2026", "Base paper study, preliminary rule experiments, initial article draft, carbon test log"),
     ]
     for i, (a, b, act) in enumerate(work, start=2):
         if i >= len(t3.rows):

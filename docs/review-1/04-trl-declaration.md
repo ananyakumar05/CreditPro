@@ -8,8 +8,9 @@ with synthetic data.
 
 | TRL 3 criterion | Evidence | Where |
 |---|---|---|
-| Critical functions implemented | Auth + consent, profiles, evidence + encrypted documents, verification, rule-based assessment, audit | Repository, commits `e5ed45c`…M7 |
-| Experimentally tested | 90 automated tests, 90 passed on 21 Dec 2026; 31 functional test cases with actual results | `docs/testing/test-cases.md` |
+| Critical functions implemented | Auth + consent, profiles, evidence + encrypted documents, verification, rule-based assessment, audit | Repository, commits `e5ed45c` to `306b5e0` |
+| Experimentally tested | 90 automated tests, 90 passed on 21 and 22 Dec 2026; 31 functional test cases with actual results | `docs/testing/test-cases.md` |
+| Rule behaviour examined | Seeded experiments on 1,000 synthetic profiles; five properties held, one weakness found | `docs/research/results.json` |
 | Demonstrated working | Live demo script; 29 genuine screenshots from the running app | `docs/review-1/05-demo-script.md`, `docs/evidence/` |
 | Design documented | Architecture, HLD, LLD, diagrams, functional spec, API, schema | `docs/` |
 

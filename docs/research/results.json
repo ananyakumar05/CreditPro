@@ -1,0 +1,111 @@
+{
+  "seed": 20261222,
+  "n": 1000,
+  "as_of": "2026-12-20",
+  "rules": "rules-v1.0",
+  "config_hash": "59844fcf6d55bbe9604ad380d88c7268329a99db10975dd669981c251c0a8f47",
+  "data": "synthetic, randomly generated; no outcomes",
+  "ladder": [
+    {
+      "step": "Profile only",
+      "document_supported": 10,
+      "band": "LOW",
+      "self_declared": 10,
+      "band_self_declared": "LOW",
+      "activity_status": "INSUFFICIENT_VERIFIED_EVIDENCE",
+      "net_surplus": null,
+      "repayment": "UNAVAILABLE"
+    },
+    {
+      "step": "+ crop cycle",
+      "document_supported": 60,
+      "band": "MEDIUM",
+      "self_declared": 52,
+      "band_self_declared": "MEDIUM",
+      "activity_status": "INSUFFICIENT_VERIFIED_EVIDENCE",
+      "net_surplus": null,
+      "repayment": "UNAVAILABLE"
+    },
+    {
+      "step": "+ produce sale",
+      "document_supported": 74,
+      "band": "HIGH",
+      "self_declared": 67,
+      "band_self_declared": "MEDIUM",
+      "activity_status": "AVAILABLE",
+      "net_surplus": "50000.00",
+      "repayment": "UNAVAILABLE"
+    },
+    {
+      "step": "+ input purchase",
+      "document_supported": 85,
+      "band": "HIGH",
+      "self_declared": 78,
+      "band_self_declared": "HIGH",
+      "activity_status": "AVAILABLE",
+      "net_surplus": "38000.00",
+      "repayment": "UNAVAILABLE"
+    },
+    {
+      "step": "+ insurance premium",
+      "document_supported": 97,
+      "band": "HIGH",
+      "self_declared": 89,
+      "band_self_declared": "HIGH",
+      "activity_status": "AVAILABLE",
+      "net_surplus": "36000.00",
+      "repayment": "UNAVAILABLE"
+    }
+  ],
+  "property_checks": {
+    "repeat_run_identical": 1000,
+    "unverified_entries_leave_financials_unchanged": 1000,
+    "invoices_and_summaries_leave_totals_unchanged": 1000,
+    "no_repayment_history_is_unavailable": 1000,
+    "no_income_gives_no_surplus_figure": 1000
+  },
+  "band_distribution": {
+    "HIGH": 339,
+    "MEDIUM": 519,
+    "LOW": 142
+  },
+  "regularity": {
+    "crop_cycle": {
+      "REGULAR": 831,
+      "IRREGULAR": 92,
+      "VARIABLE": 77
+    },
+    "monthly": {
+      "IRREGULAR": 867,
+      "INSUFFICIENT_DATA": 105,
+      "VARIABLE": 28
+    },
+    "cross": {
+      "REGULAR by crop cycle / IRREGULAR by month": 813,
+      "IRREGULAR by crop cycle / INSUFFICIENT_DATA by month": 92,
+      "VARIABLE by crop cycle / IRREGULAR by month": 54,
+      "REGULAR by crop cycle / VARIABLE by month": 18,
+      "VARIABLE by crop cycle / INSUFFICIENT_DATA by month": 13,
+      "VARIABLE by crop cycle / VARIABLE by month": 10
+    }
+  },
+  "band_change_percent": {
+    "thresholds -10 points": 26.8,
+    "thresholds -5 points": 13.1,
+    "thresholds +5 points": 14.9,
+    "thresholds +10 points": 30.1,
+    "profile_completeness weight x0.8": 2.5,
+    "profile_completeness weight x1.2": 2.5,
+    "evidence_coverage weight x0.8": 2.4,
+    "evidence_coverage weight x1.2": 2.7,
+    "verification_quality weight x0.8": 2.2,
+    "verification_quality weight x1.2": 0.9,
+    "document_support weight x0.8": 1.9,
+    "document_support weight x1.2": 0.7,
+    "freshness weight x0.8": 2.3,
+    "freshness weight x1.2": 3.1,
+    "continuity weight x0.8": 1.4,
+    "continuity weight x1.2": 1.7,
+    "equal weights": 9.7
+  }
+}

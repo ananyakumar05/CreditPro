@@ -1,25 +1,29 @@
 # CreditPro: Review 1 Submission Checklist (9 January 2027)
 
-| Required item | Location | Status |
-|---|---|---|
-| Product backlog | `01-product-backlog.md` | Ready – copy into MS Planner [TO COMPLETE] |
-| Sprint backlog | `02-sprint-1.md` | Ready |
-| Daily scrum reports | `02-sprint-1.md` §3 | **Missing** – not kept; fill only from real meetings |
-| System architecture (HLD + LLD) | `Architecture Document - CreditPro.docx`; `docs/architecture.md`, `docs/design/` | Ready |
-| Functional document | `Functional Document - CreditPro.docx`; `docs/functional-specification.md` | Ready |
-| MVP demonstration | `05-demo-script.md`; running app | Ready – rehearse |
-| Test cases and results | `Functional Test Cases - CreditPro.xlsx`; `docs/testing/test-cases.md` | Ready (actual results 21 Dec 2026) |
-| Sprint retrospective | `Sprint Retrospective - CreditPro.xlsx`; `03-sprint-retrospective.md` | Draft – team must agree |
-| TRL declaration and evidence | `04-trl-declaration.md` | Ready – team to confirm |
-| Signed Project Validation Form | `Major Project Validation Form - CreditPro (draft).docx` | Draft – team details, references, topic source, signatures [TO COMPLETE] |
-| Project Handbook | `Project Handbook - CreditPro (draft).docx` | Draft – supervisor, students, meetings [TO COMPLETE] |
-| Individual contributions | `02-sprint-1.md` §2 | **Open issue** – only one member has recorded work |
-| 20-minute presentation | `CreditPro - Review 1.pptx` | Ready – add names; assign presenters |
-| Screenshots | `docs/evidence/` (29, genuine, synthetic data) | Ready |
+The instruction sheet in `review 1/` is written for research-oriented projects. This list adapts it to a
+product-oriented project using the common rubric. Ask the guide to confirm it.
 
-## Before submitting
+| # | Required item | File in this folder | Status |
+|---|---|---|---|
+| 1 | Review PPT | `CreditPro - Review 1.pptx` | Add names and guide; assign presenters |
+| 2 | Project Handbook | `Project Handbook - CreditPro (draft).docx` | Add students, supervisor, meetings |
+| 3 | Project Validation Form | `Major Project Validation Form - CreditPro (draft).docx` | Add team, indexing of references, publication plan, signatures |
+| 4 | Base paper | `Base Paper Analysis - CreditPro.docx` | Read the full paper; confirm with the guide |
+| 5 | Initial research article (IEEE) | `Initial Research Article - CreditPro (IEEE draft).docx` | Draft – add authors; team and guide to review |
+| 6 | Architecture document (HLD, LLD) | `Architecture Document - CreditPro.docx` | Add names and guide |
+| 7 | Functional document | `Functional Document - CreditPro.docx` | Add names and guide |
+| 8 | Functional test cases and results | `Functional Test Cases - CreditPro.xlsx` | Ready |
+| 9 | Product backlog | `Product Backlog - CreditPro.docx` | Ready – copy into MS Planner, add screenshots |
+| 10 | Sprint 1 backlog and plan | `Sprint 1 Backlog and Plan - CreditPro.docx` | Assign owners |
+| 11 | Daily scrum reports | `Daily Scrum Record - CreditPro (to fill).docx` | **Blank** – fill only from real meetings |
+| 12 | Sprint retrospective | `Sprint Retrospective - CreditPro.xlsx` | Draft – team must agree |
+| 13 | TRL declaration | `TRL Declaration - CreditPro.docx` | Team to confirm |
+| 14 | Carbon tool test log | `Carbon Measurement Test Log - CreditPro.docx` | Ready |
+| – | MVP demonstration | `05-demo-script.md` | Rehearse |
 
+## Open issues only the team can close
+
+- Individual contributions: Git shows one author for all commits. Record what each member really did.
 - Fill every `[TO COMPLETE: …]` field yourselves; nothing was filled on anyone's behalf.
-- Add five real, verified references (IEEE format) to the validation form.
 - Re-run `pytest -q` on the day and update the date if results change.
 - Do not show `backend/.env` or `backend/.demo-credentials` on screen.

@@ -64,6 +64,6 @@ Frontend: `npx tsc -b` and `npm run build` pass. There are no automated frontend
 | ID | Found | Description | Fix | Retest |
 |---|---|---|---|---|
 | D1 | 20 Dec 2026, browser | Reject note carried into the verify form after Cancel | `openDecision` resets note and reason | Pass |
-| D2 | 20 Dec 2026, browser | Freshness gave full points to a single verified entry (startup scored MEDIUM 58) | Freshness scored over all 4 areas (now 47, LOW) + regression test | Pass |
+| D2 | 20 Dec 2026, browser | Freshness gave full points to a single verified entry (startup scored MEDIUM 58) | Freshness scored over all 4 areas (now 47, still MEDIUM; thin profiles remain a known calibration limit) + regression test | Pass |
 | D3 | 20 Dec 2026, browser | Category card badges squeezed long titles | Short labels, no-wrap badges | Pass |
 | D4 | 20 Dec 2026, browser | No way to restore consent after withdrawal | Restore button on dashboard | Pass |

@@ -1,12 +1,12 @@
 # Review 1 packet (9 January 2027)
 
-Everything here is generated from the real project state on 21 Dec 2026. Fields only people can fill are marked
+Everything here is generated from the real project state on 21–22 Dec 2026. Fields only people can fill are marked
 `[TO COMPLETE: …]`. Nothing has been filled on anyone's behalf.
 
 | File | What it is |
 |---|---|
 | `01-product-backlog.md` | Product backlog: Sprint 1 done, Sprint 2+ proposed (copy into MS Planner) |
-| `02-sprint-1.md` | Sprint backlog as delivered, individual contributions, daily scrum (blank), talk plan |
+| `02-sprint-1.md` | Sprint backlog as delivered, individual contributions, remaining tasks, talk plan |
 | `03-sprint-retrospective.md` | Retrospective draft for the team to agree |
 | `04-trl-declaration.md` | TRL 3 declaration with evidence and exclusions |
 | `05-demo-script.md` | Live demo steps and fallback |
@@ -17,7 +17,12 @@ Everything here is generated from the real project state on 21 Dec 2026. Fields 
 | `Sprint Retrospective - CreditPro.xlsx` | SRM retrospective template (draft) |
 | `Major Project Validation Form - CreditPro (draft).docx` | Validation form: project sections filled; team, references, signatures open |
 | `Project Handbook - CreditPro (draft).docx` | Handbook: description and work record filled; people and meetings open |
-| `CreditPro - Review 1.pptx` | 16-slide, 20-minute deck with speaker notes |
+| `Base Paper Analysis - CreditPro.docx` | Recommended published base paper, alternatives, gap |
+| `Initial Research Article - CreditPro (IEEE draft).docx` | Our own unpublished draft with preliminary results |
+| `Product Backlog - CreditPro.docx`, `Sprint 1 Backlog and Plan - CreditPro.docx`, `TRL Declaration - CreditPro.docx` | Word versions of 01, 02 and 04 |
+| `Daily Scrum Record - CreditPro (to fill).docx` | Blank record from 23 Dec; real meetings only |
+| `Carbon Measurement Test Log - CreditPro.docx` | CodeCarbon log from 22 Dec |
+| `CreditPro - Review 1.pptx` | 18-slide, 20-minute deck with speaker notes |
 
 ## Rebuilding
 
@@ -27,6 +32,10 @@ python3 docs/design/render_diagrams.py
 
 ```bash
 python3 docs/review-1/build_review_packet.py
+```
+
+```bash
+python3 docs/review-1/build_research_docs.py
 ```
 
 ```bash
